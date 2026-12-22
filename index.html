@@ -89,44 +89,42 @@ async function linkKopyala(){
 }
 function ozetMetin(value,maxLen=65){const clean=value.trim().replace(/\s+/g," ");return clean.length>maxLen?clean.slice(0,maxLen)+"...":clean}
 function ozelCozumUret(raw){
-  const text=raw.trim(),lower=text.toLocaleLowerCase("tr"),kisa=ozetMetin(text),digitsOnly=text.replace(/\s+/g,"");
-  if(/^\d{7,}$/.test(digitsOnly)){return{title:`"${kisa}" için çözüm planı`,steps:[
-    {title:"1. Büyük sayıyı parçalara böl",desc:`${digitsOnly.length} basamaklı bu değeri 3'er veya 6'şar basamaklık gruplara ayır.`},
-    {title:"2. İlk küçük adımı seç",desc:"Tüm büyüklüğü düşünmek yerine şu an yapabileceğin tek bir işe odaklan."},
-    {title:"3. İlerlemeyi not al",desc:"Tamamladığın her küçük parçayı işaretle."}],tip:"Büyük hedefleri küçük parçalara bölmek süreci yönetilebilir hâle getirir."}}
-  let kategori="genel";
-  if(lower.includes("çöp")||lower.includes("çevre"))kategori="cevre";
-  else if(lower.includes("gürültü")||lower.includes("ses"))kategori="ses";
-  else if(lower.includes("ders")||lower.includes("ödev")||lower.includes("sınav"))kategori="ders";
-  else if(lower.includes("arkadaş")||lower.includes("konuş")||lower.includes("küs"))kategori="arkadas";
-  else if(lower.includes("telefon")||lower.includes("şarj")||lower.includes("internet")||lower.includes("yavaş"))kategori="teknoloji";
-  const cozumler={
-    cevre:{title:`"${kisa}" için çevre odaklı adımlar`,steps:[
-      {title:"1. Çöp kutularını görünür yap",desc:"Çöp kutularını insanların kolay ulaşabileceği yerlere yerleştir."},
-      {title:"2. Olumlu hatırlatmalar kullan",desc:"Çevre temizliği hakkında kısa ve anlaşılır mesajlar paylaş."},
-      {title:"3. Küçük bir temizlik etkinliği başlat",desc:"Arkadaşlarınla veya ailenden kişilerle güvenli bir temizlik etkinliği planla."}],tip:"Ortamı kolaylaştırmak, olumlu alışkanlıkların gelişmesine yardımcı olur."},
-    ses:{title:`"${kisa}" için sessizlik ve düzen adımları`,steps:[
-      {title:"1. Gürültü kaynağını belirle",desc:"Gürültünün nereden ve ne zaman geldiğini gözlemle."},
-      {title:"2. Sakin bir şekilde konuş",desc:"İnsanlardan nazikçe daha sessiz olmalarını iste."},
-      {title:"3. Daha sakin bir ortam seç",desc:"Mümkünse daha sessiz bir alana geç."}],tip:"Sakin bir dille yapılan ricalar gerginliği azaltabilir."},
-    ders:{title:`"${kisa}" için çalışma adımları`,steps:[
-      {title:"1. Küçük bir başlangıç yap",desc:"İlk 10 dakika boyunca yalnızca bir konuya odaklan."},
-      {title:"2. Dikkat dağıtıcıları azalt",desc:"Telefon bildirimlerini kapat ve çalışma alanını düzenle."},
-      {title:"3. Kısa molalar ver",desc:"Çalışma sürecinde ihtiyaç duydukça kısa molalar ver."}],tip:"Küçük bir başlangıç yapmak devam etmeyi kolaylaştırabilir."},
-    arkadas:{title:`"${kisa}" için iletişim adımları`,steps:[
-      {title:"1. Sakinleş",desc:"Konuşmadan önce düşüncelerini toparla."},
-      {title:"2. Duygularını anlat",desc:"Karşı tarafı suçlamadan kendi düşüncelerini ifade et."},
-      {title:"3. Karşı tarafı dinle",desc:"Onun düşüncelerini de anlamaya çalış."}],tip:"Açık ve saygılı iletişim önemlidir."},
-    teknoloji:{title:`"${kisa}" için teknoloji çözüm adımları`,steps:[
-      {title:"1. Cihazı veya bağlantıyı yeniden başlat",desc:"Telefonunu ya da modemi yeniden başlatmayı dene."},
-      {title:"2. Uygulamaları kontrol et",desc:"Gereksiz arka plan uygulamalarını kapat."},
-      {title:"3. Depolama alanını kontrol et",desc:"Gereksiz dosyaları temizle; önemli dosyalarını silmeden önce yedekle."}],tip:"Temel kontrolleri sırayla denemek sorunun kaynağını bulmaya yardımcı olur."},
-    genel:{title:`"${kisa}" için özel çözüm önerileri`,steps:[
-      {title:"1. Sorunu tanımla",desc:"Sorunun tam olarak ne olduğunu belirle."},
-      {title:"2. Küçük bir adım at",desc:"Bugün uygulayabileceğin basit bir çözüm seç."},
-      {title:"3. Sonucu değerlendir",desc:"İşe yarayan yöntemi sürdür ve gerekirse değiştir."}],tip:"Küçük ve uygulanabilir adımlar iyi bir başlangıçtır."}
-  };
-  return cozumler[kategori]
+  const text=raw.trim(),lower=text.toLocaleLowerCase("tr"),kisa=ozetMetin(text);
+  const has=(...words)=>words.some(word=>lower.includes(word));
+  const make=(title,steps,tip)=>({title:`"${kisa}" için ${title}`,steps:steps.map((s,i)=>({title:`${i+1}. ${s[0]}`,desc:s[1]})),tip});
+  if(/^\d+$/.test(text.replace(/\s/g,""))&&text.replace(/\s/g,"").length>=7){
+    const n=text.replace(/\s/g,"");
+    return make("sayıyı anlama planı",[["Basamak sayısını bul",`Bu sayı ${n.length} basamaklı. Önce sağdan başlayarak üçlü gruplara ayır.`],["Grupları sırayla oku","Her grubu ayrı değerlendir; binler, milyonlar gibi basamak adlarını kontrol et."],["İşlemi netleştir","Bu sayıyla toplama, okuma, yazma veya karşılaştırma mı yapmak istediğini belirle."]],"Sayıyla yapmak istediğin işlemi de yazarsan daha net yardımcı olabilirim.");
+  }
+  if(has("su israf","elektrik israf","enerji tasarruf","musluk","ışık açık","su tasarruf"))
+    return make("su ve enerji tasarrufu önerileri",[["Tüketimi gözlemle","Bir gün boyunca gereksiz açık kalan muslukları ve ışıkları fark edip not et."],["Kolay bir alışkanlık seç","Diş fırçalarken musluğu kapat; odadan çıkarken ışığı söndür."],["Evdekilerle ortak hedef koy","Bir hafta boyunca tasarruf alışkanlıklarını birlikte takip edin."]],"En kolay değişiklikten başlamak, alışkanlığı sürdürmeyi kolaylaştırır.");
+  if(has("çöp","çevre","geri dönüşüm","plastik","kirlet"))
+    return make("çevreyi koruma önerileri",[["Atıkları ayır","Kâğıt, plastik, cam ve diğer atıkları bulunduğun yerdeki kurallara göre ayır."],["Tek kullanımlıkları azalt","Uygunsa tekrar kullanılabilir matara veya çanta tercih et."],["Çevrene örnek ol","Arkadaşlarına emir vermek yerine kendi yaptığın küçük değişiklikleri paylaş."]],"Bir okul veya mahalle etkinliği düşünüyorsan bunu bir yetişkinle birlikte planla.");
+  if(has("gürültü","ses çok","bağır","sessiz"))
+    return make("gürültüyü azaltma önerileri",[["Zamanı ve kaynağı fark et","Sesin hangi saatlerde ve nereden geldiğini belirle."],["Nazikçe rica et","Uygun bir anda, sesin seni nasıl etkilediğini sakin biçimde anlat."],["Alternatif alan bul","Ders veya dinlenme için mümkünse daha sakin bir yer seç."]],"Sorun devam ediyorsa öğretmeninden veya güvendiğin bir yetişkinden destek iste.");
+  if(has("ödev","ders","sınav","çalışamıyorum","çalışmaya"))
+    return make("ders çalışma planı",[["Tek bir hedef belirle","Örneğin yalnızca bir sayfa okumak veya iki soru çözmek gibi küçük bir hedef seç."],["Nasıl çalışacağını seç","Konuyu oku, kitabı kapatıp kendi cümlelerinle anlat ve hatırladıklarını kontrol et."],["Eksiklerini işaretle","Yapamadığın soruları ayırıp öğretmenine sormak üzere not al."]],"Uzun süre aralıksız çalışmak yerine kısa çalışma araları kullan.");
+  if(has("arkadaş","küs","tartış","kavga","aramız bozul"))
+    return make("arkadaşınla iletişim kurma önerileri",[["Ne söylemek istediğini düşün","Seni rahatsız eden olayı ve nasıl hissettiğini netleştir."],["Suçlamadan konuş","'Sen hep...' yerine 'Bu olduğunda kendimi ... hissettim' diye anlat."],["Onu da dinle","Sözünü kesmeden onun bakış açısını dinle; hemen anlaşmak zorunda değilsiniz."]],"Konuşmak güvenli veya rahat gelmiyorsa güvendiğin bir yetişkinden arabuluculuk iste.");
+  if(has("telefon","şarj","batarya","uygulama","internet","wifi","wi-fi","modem"))
+    return make("teknoloji sorununu kontrol etme önerileri",[["Sorunun nerede olduğunu ayır","Yalnızca bir uygulamada mı, tüm telefonda mı veya tüm cihazlarda mı yaşandığını kontrol et."],["Basit kontrolleri yap","Cihazı yeniden başlat ve internet bağlantısını başka bir uygulamada dene."],["Güncellemeleri kontrol et","Uygulama ve sistem güncellemelerine bak; önemli dosyalarını silme."]],"Hata mesajını veya cihaz modelini yazarsan sonraki adımı daha isabetli seçebiliriz.");
+  if(has("kaybettim","bulamıyorum","kayıp","nerede bıraktım","eşyam"))
+    return make("kayıp eşyayı bulma planı",[["Son kullandığın anı hatırla","Eşyayı en son nerede ve ne yaparken kullandığını düşün."],["Rotanı geriye doğru kontrol et","Gittiğin yerleri sırayla gözden geçir; çanta ve ceplerine de bak."],["Birinden yardım iste","Okulda veya ortak alanda kaybolduysa danışmaya ya da ilgili görevliye sor."]],"Aramayı rastgele sürdürmek yerine kontrol ettiğin yerleri not al.");
+  if(has("zamanım yet","plan yap","geç kal","yetişemiyorum","çok işim"))
+    return make("zamanı düzenleme planı",[["Yapılacakları yaz","Aklındaki işleri tek bir listeye dök."],["Öncelik sırası oluştur","Önce son tarihi yakın ve önemli olan işi seç."],["Gerçekçi süre ayır","Her iş için tahmini süre belirle ve aralara küçük boşluklar koy."]],"Listeye aynı anda çok fazla iş ekleme; tamamladıklarını işaretle.");
+  if(has("sabırsız","sıra bek","beklemek"))
+    return make("beklerken sakin kalma önerileri",[["Bekleme süresini fark et","Sıranın ne kadar ilerlediğine bak ve mümkünse tahmini süreyi öğren."],["Dikkatini başka yere ver","Çevrendeki nesneleri saymak veya kısa bir okuma yapmak yardımcı olabilir."],["Sıranı koruyarak bekle","Öne geçmeye çalışmadan, gerektiğinde görevliye ne kadar süreceğini sor."]],"Beklemek zor geliyorsa kendine küçük ve sakin bir uğraş seç.");
+  if(has("yeni ortama","alışmak","utangaç","çekiniyorum","kimseyi tanımıyorum"))
+    return make("yeni ortama alışma önerileri",[["Küçük bir hedef seç","İlk gün yalnızca bir kişiye selam vermek gibi kolay bir hedef koy."],["Ortak konu bul","Ders, etkinlik veya sevdiğiniz bir konu hakkında kısa bir soru sor."],["Kendine zaman tanı","Hemen herkesle yakın olmak zorunda değilsin; tanışıklık zamanla gelişir."]],"Yeni bir ortama alışmak herkeste farklı hızda gerçekleşebilir.");
+  if(has("stres","kaygı","endişe","gergin","heyecanlı"))
+    return make("stresi yönetme önerileri",[["Seni zorlayan şeyi adlandır","Aklını meşgul eden konuyu bir cümleyle yaz."],["Kontrol edebildiğin kısmı seç","Şu anda atabileceğin küçük ve güvenli bir adımı belirle."],["Destek al","Güvendiğin biriyle konuş; tek başına çözmek zorunda değilsin."]],"Bu duygu günlük hayatını çok zorluyorsa güvendiğin bir yetişkinle paylaş.");
+  if(has("uyuyam","uyku","uyuyamıyorum","gece"))
+    return make("uyku düzenini destekleme önerileri",[["Düzenli saat belirle","Mümkün olduğunca benzer saatlerde yatıp kalkmayı dene."],["Sakin bir rutin oluştur","Yatmadan önce ekranı bırakıp kitap okumak gibi sakin bir etkinlik seç."],["Ortamı rahatlat","Odanın sessiz, karanlık ve uygun sıcaklıkta olmasına dikkat et."]],"Uyku sorunu sık sürüyorsa bir ebeveyninle veya sağlık uzmanıyla konuş.");
+  if(has("temizlik","dağınık","toparlayam"))
+    return make("düzen kurma önerileri",[["Tek bir alan seç","Tüm odayı değil, yalnızca masa veya çanta gibi küçük bir alanı seç."],["Eşyaları gruplandır","Kullanılanları, kaldırılacakları ve artık gerekmeyenleri ayır."],["Kısa bakım rutini koy","Her gün birkaç dakika ayırarak düzeni koru."]],"Küçük bir alanı bitirmek, büyük bir işe başlamaktan daha kolay olabilir.");
+  if(has("matematik","denklem","kesir","çarpma","bölme","toplama","çıkarma"))
+    return make("matematik sorusunu çözme planı",[["Verilenleri belirle","Soruda verilen sayıları ve istenen sonucu ayrı ayrı yaz."],["İşlemi seç","Toplama, çıkarma, çarpma, bölme veya denklem adımlarından hangisinin gerektiğini düşün."],["Sonucu kontrol et","Bulduğun sonucu soruda yerine koyarak veya ters işlemle kontrol et."]],"Sorunun tamamını yazarsan işlemleri adım adım birlikte açıklayabilirim.");
+  return make("sorunu netleştirme ve çözüm planı",[["Asıl güçlüğü belirle","Bu durumda seni en çok zorlayan kısmı tek cümleyle tarif et."],["İki olası çözüm yaz","Aklına gelen iki farklı yolu yaz; her birinin kolay ve zor yanlarını düşün."],["En küçük güvenli adımı dene","Bugün uygulayabileceğin, geri dönüşü kolay bir adımla başla."]],"Daha nokta atışı öneri verebilmem için ne olduğunu, ne zamandır sürdüğünü ve nasıl bir sonuç istediğini biraz daha anlatabilirsin.");
 }
 function cozumGoster(){
   const input=document.getElementById("problemInput"),status=document.getElementById("aiStatus");
