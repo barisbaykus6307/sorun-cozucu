@@ -17,6 +17,9 @@
     .container{max-width:780px;margin:0 auto}
     .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.05)}
     h1{margin:0 0 6px;font-size:1.6rem}
+    .brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .assistant-badge{font-size:.82rem;font-weight:700;color:var(--accent);border:1px solid var(--border);background:var(--chip-bg);padding:7px 11px;border-radius:999px;white-space:nowrap}
+    .ai-note{font-size:.75rem;color:var(--muted);margin:5px 0 0;text-align:right}
     p.sub{margin:0 0 14px;color:var(--muted);font-size:.95rem}
     .themes,.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
     button{border:1px solid var(--border);background:var(--chip-bg);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;font-size:.9rem;transition:transform .1s,opacity .2s}
@@ -38,7 +41,8 @@
 <body data-theme="acik">
   <main class="container">
     <section class="card">
-      <h1>Sorun Çözücü</h1>
+      <div class="brand-row"><h1>Sorun Çözücü</h1><span class="assistant-badge">ChatGPT</span></div>
+      <p class="ai-note">Not: Yanıt motoru şu anda Qwen altyapısını kullanır.</p>
       <p class="sub">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p>
       <div class="themes" aria-label="Tema seçimi">
         <button type="button" onclick="setTheme('acik')">Açık</button>
