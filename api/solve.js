@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   if (!problem) return res.status(400).json({ error: "Lütfen bir soru yaz." });
   if (problem.length > 3000) return res.status(400).json({ error: "Sorun en fazla 3000 karakter olabilir." });
 
-  const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  const token = process.env.AI_GATEWAY_API_KEY || req.headers?.["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
   if (!token) {
     return res.status(503).json({ error: "Yapay zekâ bağlantısı henüz etkin değil. Site yöneticisinin Vercel AI Gateway bağlantısını tamamlaması gerekiyor." });
   }
