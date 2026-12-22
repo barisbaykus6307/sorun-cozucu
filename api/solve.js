@@ -29,7 +29,8 @@ export default async function handler(req, res) {
     });
     const payload = await upstream.json();
     if (!upstream.ok) {
-      console.error("AI Gateway request failed:", upstream.status);
+      const gatewayError = payload?.error || {};
+      console.error("AI Gateway request failed:", upstream.status, gatewayError.type || "", gatewayError.code || "", gatewayError.message || "");
       return res.status(upstream.status === 429 ? 429 : 502).json({
         error: upstream.status === 402 ? "Yapay zekâ kullanım bakiyesi veya bütçesi yetersiz." :
           upstream.status === 401 ? "Yapay zekâ bağlantısının kimlik doğrulaması tamamlanmamış." :
