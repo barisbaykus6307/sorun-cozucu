@@ -128,39 +128,27 @@ function ozelCozumUret(raw){
   };
   return cozumler[kategori]
 }
-async function cozumGoster(){
+function cozumGoster(){
   const input=document.getElementById("problemInput"),status=document.getElementById("aiStatus");
   const problem=input.value.trim();
   if(!problem){status.textContent="Önce çözmemi istediğin konuyu yaz.";input.focus();return}
   if(problem.length>3000){status.textContent="Lütfen sorunu 3000 karakterden kısa yaz.";return}
   const button=document.querySelector('button.primary');
-  button.disabled=true;button.textContent="Düşünüyorum...";
-  status.textContent="Yapay zekâ sorunu inceliyor ve sana özel bir yanıt hazırlıyor...";
+  button.disabled=true;button.textContent="Hazırlanıyor...";
   try{
-    const response=await fetch("/api/solve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({problem})});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Şu anda yanıt oluşturulamadı.");
+    const result=ozelCozumUret(problem);
     const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
-    document.getElementById("resultTitle").textContent="Yapay zekâdan sana özel yanıt";
+    document.getElementById("resultTitle").textContent=result.title;
     stepsEl.replaceChildren();
-    const answer=document.createElement("div");answer.style.whiteSpace="pre-wrap";answer.textContent=data.answer;stepsEl.appendChild(answer);
-    document.getElementById("resultTip").textContent="Yanıtı kendi durumuna göre değerlendir. Önemli veya acil konularda güvendiğin bir yetişkinden de destek al.";
-    card.style.display="block";status.textContent="Yanıt hazır! Başka bir soru sorabilirsin.";
-  }catch(error){
-    // Harici yapay zekâ servisi kullanılamadığında ödeme gerektirmeyen yerel yedek çözüm.
-    const fallback=ozelCozumUret(problem);
-    const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
-    document.getElementById("resultTitle").textContent=fallback.title+" (Yedek çözüm)";
-    stepsEl.replaceChildren();
-    fallback.steps.forEach(step=>{
+    result.steps.forEach(step=>{
       const item=document.createElement("div");item.className="step";
       const title=document.createElement("div");title.className="step-title";title.textContent=step.title;
       const desc=document.createElement("div");desc.textContent=step.desc;
       item.append(title,desc);stepsEl.appendChild(item);
     });
-    document.getElementById("resultTip").textContent=fallback.tip+" Harici yapay zekâ bağlantısı şu anda kullanılamıyor; bu öneriler site içindeki ücretsiz yedek sistemden oluşturuldu.";
+    document.getElementById("resultTip").textContent=result.tip;
     card.style.display="block";
-    status.textContent="Yapay zekâ servisine erişilemedi. Ücretsiz yedek çözüm gösterildi.";
+    status.textContent="Yanıt hazır! Başka bir soru sorabilirsin.";
   }finally{button.disabled=false;button.textContent="Çözüm Üret"}
 }
 document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
