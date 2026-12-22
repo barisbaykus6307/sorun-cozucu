@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Günlük sorunlar için pratik, adım adım çözüm önerileri.">
+  <meta name="theme-color" content="#2563eb">
+  <title>Sorun Çözücü</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#fff;--text:#16202a;--muted:#52606d;--accent:#2563eb;--accent-text:#fff;--border:#d9e2ec;--chip-bg:#eef2f6}
+    body[data-theme="gece"]{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#cbd5e1;--accent:#38bdf8;--accent-text:#0f172a;--border:#334155;--chip-bg:#273549}
+    body[data-theme="okyanus"]{--bg:#ecfeff;--card:#fff;--text:#083344;--muted:#155e75;--accent:#0284c7;--accent-text:#fff;--border:#bae6fd;--chip-bg:#e0f2fe}
+    body[data-theme="doga"]{--bg:#f0fdf4;--card:#fff;--text:#14532d;--muted:#166534;--accent:#16a34a;--accent-text:#fff;--border:#bbf7d0;--chip-bg:#dcfce7}
+    body[data-theme="gunbatimi"]{--bg:#fff7ed;--card:#fff;--text:#431407;--muted:#9a3412;--accent:#ea580c;--accent-text:#fff;--border:#fed7aa;--chip-bg:#ffedd5}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:20px;transition:background .25s,color .25s}
+    .container{max-width:780px;margin:0 auto}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+    h1{margin:0 0 6px;font-size:1.6rem}
+    p.sub{margin:0 0 14px;color:var(--muted);font-size:.95rem}
+    .themes,.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    button{border:1px solid var(--border);background:var(--chip-bg);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;font-size:.9rem;transition:transform .1s,opacity .2s}
+    button:hover{opacity:.9;transform:translateY(-1px)}
+    button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+    button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+    textarea,input{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:12px;padding:12px;font-size:1rem;font-family:inherit}
+    textarea{min-height:95px;resize:vertical}
+    .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+    .row input{flex:1;min-width:220px}
+    .step{border-left:3px solid var(--accent);padding-left:12px;margin-bottom:12px}
+    .step-title{font-weight:700;margin-bottom:4px}
+    .tip{background:var(--chip-bg);padding:12px;border-radius:10px;color:var(--muted);font-size:.92rem}
+    .examples button{text-align:left}
+    @media(max-width:520px){body{padding:12px}.card{padding:16px}.row button{flex:1}}
+  </style>
+</head>
+<body data-theme="acik">
+  <main class="container">
+    <section class="card">
+      <h1>Sorun Çözücü</h1>
+      <p class="sub">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p>
+      <div class="themes" aria-label="Tema seçimi">
+        <button type="button" onclick="setTheme('acik')">Açık</button>
+        <button type="button" onclick="setTheme('gece')">Gece</button>
+        <button type="button" onclick="setTheme('okyanus')">Okyanus</button>
+        <button type="button" onclick="setTheme('doga')">Doğa</button>
+        <button type="button" onclick="setTheme('gunbatimi')">Gün Batımı</button>
+      </div>
+    </section>
+    <section class="card">
+      <label for="problemInput"><strong>Sorununu veya merak ettiğin şeyi yaz:</strong></label>
+      <textarea id="problemInput" placeholder="Örneğin: Ders çalışmaya başlamakta zorlanıyorum..."></textarea>
+      <div class="row">
+        <button class="primary" type="button" onclick="cozumGoster()">Çözüm Üret</button>
+        <button type="button" onclick="temizle()">Temizle</button>
+      </div>
+      <div class="examples" id="examplesBox" aria-label="Örnek konular"></div>
+    </section>
+    <section class="card" id="resultCard" style="display:none" aria-live="polite">
+      <h2 id="resultTitle" style="margin-top:0"></h2>
+      <div id="resultSteps"></div>
+      <div class="tip" id="resultTip"></div>
+    </section>
+    <section class="card">
+      <strong>Yayın bağlantısı</strong>
+      <div class="row">
+        <input id="siteUrlInput" type="url" value="https://sorun-cozucu.vercel.app" placeholder="Yayın linkini yaz...">
+        <button type="button" onclick="linkKopyala()">Linki Kopyala</button>
+      </div>
+      <p class="sub" id="copyStatus" role="status" style="margin-top:8px;margin-bottom:0"></p>
+    </section>
+  </main>
+<script>
+const ornekler=[
+  "Yere çöp atılmasını nasıl azaltabiliriz?","Sınıfta veya evde gürültü çok fazla",
+  "Ödeve ve derse başlamakta zorlanıyorum","Arkadaşımla aram bozuldu nasıl konuşmalıyım?",
+  "Telefonum yavaşladı ve şarjı çabuk bitiyor","999999999999999999 gibi çok büyük bir şeyle başa çıkma",
+  "Su ve elektrik israfını nasıl önleriz?","Sıra beklerken sabırsızlanıyorum",
+  "Eşyamı kaybettim nasıl bulabilirim?","İnternet bağlantısı kopuyor veya yavaş",
+  "Zamanım yetmiyor plan yapamıyorum","Yeni bir ortama alışmakta zorlanıyorum"
+];
+const examplesBox=document.getElementById("examplesBox");
+ornekler.forEach(txt=>{const btn=document.createElement("button");btn.type="button";btn.textContent=txt;btn.onclick=()=>{document.getElementById("problemInput").value=txt;cozumGoster()};examplesBox.appendChild(btn)});
+function setTheme(theme){document.body.setAttribute("data-theme",theme)}
+function temizle(){document.getElementById("problemInput").value="";document.getElementById("resultCard").style.display="none";document.getElementById("problemInput").focus()}
+async function linkKopyala(){
+  const val=document.getElementById("siteUrlInput").value.trim(),status=document.getElementById("copyStatus");
+  if(!val){status.textContent="Lütfen bir bağlantı gir.";return}
+  try{await navigator.clipboard.writeText(val);status.textContent="Bağlantı kopyalandı: "+val}
+  catch(error){status.textContent="Otomatik kopyalama kullanılamıyor. Bağlantıyı seçip kopyalayabilirsin."}
+}
+function ozetMetin(value,maxLen=65){const clean=value.trim().replace(/\s+/g," ");return clean.length>maxLen?clean.slice(0,maxLen)+"...":clean}
+function ozelCozumUret(raw){
+  const text=raw.trim(),lower=text.toLocaleLowerCase("tr"),kisa=ozetMetin(text),digitsOnly=text.replace(/\s+/g,"");
+  if(/^\d{7,}$/.test(digitsOnly)){return{title:`"${kisa}" için çözüm planı`,steps:[
+    {title:"1. Büyük sayıyı parçalara böl",desc:`${digitsOnly.length} basamaklı bu değeri 3'er veya 6'şar basamaklık gruplara ayır.`},
+    {title:"2. İlk küçük adımı seç",desc:"Tüm büyüklüğü düşünmek yerine şu an yapabileceğin tek bir işe odaklan."},
+    {title:"3. İlerlemeyi not al",desc:"Tamamladığın her küçük parçayı işaretle."}],tip:"Büyük hedefleri küçük parçalara bölmek süreci yönetilebilir hâle getirir."}}
+  let kategori="genel";
+  if(lower.includes("çöp")||lower.includes("çevre"))kategori="cevre";
+  else if(lower.includes("gürültü")||lower.includes("ses"))kategori="ses";
+  else if(lower.includes("ders")||lower.includes("ödev")||lower.includes("sınav"))kategori="ders";
+  else if(lower.includes("arkadaş")||lower.includes("konuş")||lower.includes("küs"))kategori="arkadas";
+  else if(lower.includes("telefon")||lower.includes("şarj")||lower.includes("internet")||lower.includes("yavaş"))kategori="teknoloji";
+  const cozumler={
+    cevre:{title:`"${kisa}" için çevre odaklı adımlar`,steps:[
+      {title:"1. Çöp kutularını görünür yap",desc:"Çöp kutularını insanların kolay ulaşabileceği yerlere yerleştir."},
+      {title:"2. Olumlu hatırlatmalar kullan",desc:"Çevre temizliği hakkında kısa ve anlaşılır mesajlar paylaş."},
+      {title:"3. Küçük bir temizlik etkinliği başlat",desc:"Arkadaşlarınla veya ailenden kişilerle güvenli bir temizlik etkinliği planla."}],tip:"Ortamı kolaylaştırmak, olumlu alışkanlıkların gelişmesine yardımcı olur."},
+    ses:{title:`"${kisa}" için sessizlik ve düzen adımları`,steps:[
+      {title:"1. Gürültü kaynağını belirle",desc:"Gürültünün nereden ve ne zaman geldiğini gözlemle."},
+      {title:"2. Sakin bir şekilde konuş",desc:"İnsanlardan nazikçe daha sessiz olmalarını iste."},
+      {title:"3. Daha sakin bir ortam seç",desc:"Mümkünse daha sessiz bir alana geç."}],tip:"Sakin bir dille yapılan ricalar gerginliği azaltabilir."},
+    ders:{title:`"${kisa}" için çalışma adımları`,steps:[
+      {title:"1. Küçük bir başlangıç yap",desc:"İlk 10 dakika boyunca yalnızca bir konuya odaklan."},
+      {title:"2. Dikkat dağıtıcıları azalt",desc:"Telefon bildirimlerini kapat ve çalışma alanını düzenle."},
+      {title:"3. Kısa molalar ver",desc:"Çalışma sürecinde ihtiyaç duydukça kısa molalar ver."}],tip:"Küçük bir başlangıç yapmak devam etmeyi kolaylaştırabilir."},
+    arkadas:{title:`"${kisa}" için iletişim adımları`,steps:[
+      {title:"1. Sakinleş",desc:"Konuşmadan önce düşüncelerini toparla."},
+      {title:"2. Duygularını anlat",desc:"Karşı tarafı suçlamadan kendi düşüncelerini ifade et."},
+      {title:"3. Karşı tarafı dinle",desc:"Onun düşüncelerini de anlamaya çalış."}],tip:"Açık ve saygılı iletişim önemlidir."},
+    teknoloji:{title:`"${kisa}" için teknoloji çözüm adımları`,steps:[
+      {title:"1. Cihazı veya bağlantıyı yeniden başlat",desc:"Telefonunu ya da modemi yeniden başlatmayı dene."},
+      {title:"2. Uygulamaları kontrol et",desc:"Gereksiz arka plan uygulamalarını kapat."},
+      {title:"3. Depolama alanını kontrol et",desc:"Gereksiz dosyaları temizle; önemli dosyalarını silmeden önce yedekle."}],tip:"Temel kontrolleri sırayla denemek sorunun kaynağını bulmaya yardımcı olur."},
+    genel:{title:`"${kisa}" için özel çözüm önerileri`,steps:[
+      {title:"1. Sorunu tanımla",desc:"Sorunun tam olarak ne olduğunu belirle."},
+      {title:"2. Küçük bir adım at",desc:"Bugün uygulayabileceğin basit bir çözüm seç."},
+      {title:"3. Sonucu değerlendir",desc:"İşe yarayan yöntemi sürdür ve gerekirse değiştir."}],tip:"Küçük ve uygulanabilir adımlar iyi bir başlangıçtır."}
+  };
+  return cozumler[kategori]
+}
+function cozumGoster(){
+  const input=document.getElementById("problemInput");
+  if(!input.value.trim()){input.value="Yeni bir konuya nasıl başlayabilirim?"}
+  const data=ozelCozumUret(input.value),card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
+  document.getElementById("resultTitle").textContent=data.title;stepsEl.replaceChildren();
+  data.steps.forEach(s=>{const div=document.createElement("div");div.className="step";const title=document.createElement("div");title.className="step-title";title.textContent=s.title;const desc=document.createElement("div");desc.textContent=s.desc;div.append(title,desc);stepsEl.appendChild(div)});
+  document.getElementById("resultTip").textContent="İpucu: "+data.tip;card.style.display="block";
+}
+document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
+</script>
+</body>
+</html>
