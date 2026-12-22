@@ -30,7 +30,7 @@
     .step{border-left:3px solid var(--accent);padding-left:12px;margin-bottom:12px}
     .step-title{font-weight:700;margin-bottom:4px}
     .tip{background:var(--chip-bg);padding:12px;border-radius:10px;color:var(--muted);font-size:.92rem}
-    .examples button{text-align:left}
+    .examples button{text-align:left}\n    .ai-status{margin-top:10px;color:var(--muted);font-size:.92rem}
     @media(max-width:520px){body{padding:12px}.card{padding:16px}.row button{flex:1}}
   </style>
 </head>
@@ -54,7 +54,7 @@
         <button class="primary" type="button" onclick="cozumGoster()">Çözüm Üret</button>
         <button type="button" onclick="temizle()">Temizle</button>
       </div>
-      <div class="examples" id="examplesBox" aria-label="Örnek konular"></div>
+      <p class="ai-status" id="aiStatus" role="status">Sorunu yaz, yapay zekâ sana özel öneriler hazırlasın.</p>\n      <div class="examples" id="examplesBox" aria-label="Örnek konular"></div>
     </section>
     <section class="card" id="resultCard" style="display:none" aria-live="polite">
       <h2 id="resultTitle" style="margin-top:0"></h2>
@@ -122,13 +122,27 @@ function ozelCozumUret(raw){
   };
   return cozumler[kategori]
 }
-function cozumGoster(){
-  const input=document.getElementById("problemInput");
-  if(!input.value.trim()){input.value="Yeni bir konuya nasıl başlayabilirim?"}
-  const data=ozelCozumUret(input.value),card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
-  document.getElementById("resultTitle").textContent=data.title;stepsEl.replaceChildren();
-  data.steps.forEach(s=>{const div=document.createElement("div");div.className="step";const title=document.createElement("div");title.className="step-title";title.textContent=s.title;const desc=document.createElement("div");desc.textContent=s.desc;div.append(title,desc);stepsEl.appendChild(div)});
-  document.getElementById("resultTip").textContent="İpucu: "+data.tip;card.style.display="block";
+async function cozumGoster(){
+  const input=document.getElementById("problemInput"),status=document.getElementById("aiStatus");
+  const problem=input.value.trim();
+  if(!problem){status.textContent="Önce çözmemi istediğin konuyu yaz.";input.focus();return}
+  if(problem.length>3000){status.textContent="Lütfen sorunu 3000 karakterden kısa yaz.";return}
+  const button=document.querySelector('button.primary');
+  button.disabled=true;button.textContent="Düşünüyorum...";
+  status.textContent="Yapay zekâ sorunu inceliyor ve sana özel bir yanıt hazırlıyor...";
+  try{
+    const response=await fetch("/api/solve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({problem})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Şu anda yanıt oluşturulamadı.");
+    const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
+    document.getElementById("resultTitle").textContent="Yapay zekâdan sana özel yanıt";
+    stepsEl.replaceChildren();
+    const answer=document.createElement("div");answer.style.whiteSpace="pre-wrap";answer.textContent=data.answer;stepsEl.appendChild(answer);
+    document.getElementById("resultTip").textContent="Yanıtı kendi durumuna göre değerlendir. Önemli veya acil konularda güvendiğin bir yetişkinden de destek al.";
+    card.style.display="block";status.textContent="Yanıt hazır! Başka bir soru sorabilirsin.";
+  }catch(error){
+    status.textContent=error.message||"Bağlantı kurulamadı. Biraz sonra tekrar dene.";
+  }finally{button.disabled=false;button.textContent="Yapay Zekâya Sor"}
 }
 document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
 </script>
