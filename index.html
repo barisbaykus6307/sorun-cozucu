@@ -147,8 +147,21 @@ async function cozumGoster(){
     document.getElementById("resultTip").textContent="Yanıtı kendi durumuna göre değerlendir. Önemli veya acil konularda güvendiğin bir yetişkinden de destek al.";
     card.style.display="block";status.textContent="Yanıt hazır! Başka bir soru sorabilirsin.";
   }catch(error){
-    status.textContent=error.message||"Bağlantı kurulamadı. Biraz sonra tekrar dene.";
-  }finally{button.disabled=false;button.textContent="Yapay Zekâya Sor"}
+    // Harici yapay zekâ servisi kullanılamadığında ödeme gerektirmeyen yerel yedek çözüm.
+    const fallback=ozelCozumUret(problem);
+    const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
+    document.getElementById("resultTitle").textContent=fallback.title+" (Yedek çözüm)";
+    stepsEl.replaceChildren();
+    fallback.steps.forEach(step=>{
+      const item=document.createElement("div");item.className="step";
+      const title=document.createElement("div");title.className="step-title";title.textContent=step.title;
+      const desc=document.createElement("div");desc.textContent=step.desc;
+      item.append(title,desc);stepsEl.appendChild(item);
+    });
+    document.getElementById("resultTip").textContent=fallback.tip+" Harici yapay zekâ bağlantısı şu anda kullanılamıyor; bu öneriler site içindeki ücretsiz yedek sistemden oluşturuldu.";
+    card.style.display="block";
+    status.textContent="Yapay zekâ servisine erişilemedi. Ücretsiz yedek çözüm gösterildi.";
+  }finally{button.disabled=false;button.textContent="Çözüm Üret"}
 }
 document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
 </script>
