@@ -91,7 +91,21 @@ function ozetMetin(value,maxLen=65){const clean=value.trim().replace(/\s+/g," ")
 function ozelCozumUret(raw){
   const text=raw.trim(),lower=text.toLocaleLowerCase("tr"),kisa=ozetMetin(text);
   const has=(...words)=>words.some(word=>lower.includes(word));
-  const make=(title,steps,tip)=>({title:`"${kisa}" için ${title}`,steps:steps.map((s,i)=>({title:`${i+1}. ${s[0]}`,desc:s[1]})),tip});
+  const make=(title,steps,tip)=>{
+    // Sorunun yazılışına göre farklı bir ek öneri seç.
+    let hash=2166136261;
+    for(let i=0;i<lower.length;i++){hash^=lower.charCodeAt(i);hash=Math.imul(hash,16777619)}
+    const variants=[
+      ["Küçük bir deneme yap",`"${ozetMetin(text,42)}" konusuyla ilgili en kolay adımı seç ve sonucunu gözlemle.`],
+      ["İki seçeneği karşılaştır","Aklına gelen iki çözümü yaz; hangisinin daha kolay ve güvenli olduğunu karşılaştır."],
+      ["Birinden görüş al","Durumu güvendiğin birine anlat ve onun fark ettiği farklı bir çözümü de değerlendir."],
+      ["Kontrol listesi hazırla","Bu sorunu çözmek için gerekenleri sırala ve tamamladıklarını tek tek işaretle."]
+    ];
+    const chosen=variants[(hash>>>0)%variants.length];
+    const uniqueSteps=[...steps.map((s,i)=>({title:`${i+1}. ${s[0]}`,desc:s[1]})),{title:`${steps.length+1}. ${chosen[0]}`,desc:chosen[1]}];
+    const endings=["İlk denemeden sonra neyin işe yaradığını kontrol et.","Küçük adımlarla ilerle ve işe yaramayan yöntemi değiştirmekten çekinme.","Koşullarına en uygun seçeneği tercih et; gerekirse destek iste.","Sonucu gözlemleyip bir sonraki adımı ona göre belirle."];
+    return {title:`"${kisa}" için ${title}`,steps:uniqueSteps,tip:tip+" "+endings[(hash>>>0)%endings.length]};
+  };
   if(/^\d+$/.test(text.replace(/\s/g,""))&&text.replace(/\s/g,"").length>=7){
     const n=text.replace(/\s/g,"");
     return make("sayıyı anlama planı",[["Basamak sayısını bul",`Bu sayı ${n.length} basamaklı. Önce sağdan başlayarak üçlü gruplara ayır.`],["Grupları sırayla oku","Her grubu ayrı değerlendir; binler, milyonlar gibi basamak adlarını kontrol et."],["İşlemi netleştir","Bu sayıyla toplama, okuma, yazma veya karşılaştırma mı yapmak istediğini belirle."]],"Sayıyla yapmak istediğin işlemi de yazarsan daha net yardımcı olabilirim.");
