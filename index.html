@@ -18,6 +18,17 @@
     body[data-theme="aurora"]{--bg:#ecfdf5;--card:#fff;--text:#064e3b;--muted:#047857;--accent:#059669;--accent-text:#fff;--border:#a7f3d0;--chip-bg:#d1fae5}
     body[data-theme="grafit"]{--bg:#111827;--card:#1f2937;--text:#f9fafb;--muted:#cbd5e1;--accent:#a78bfa;--accent-text:#171329;--border:#374151;--chip-bg:#374151}
     body[data-theme="uzay"]{--bg:#0b1026;--card:#171d3a;--text:#f5f3ff;--muted:#c4b5fd;--accent:#c084fc;--accent-text:#24113b;--border:#373568;--chip-bg:#25264b}
+
+    #themeDecor{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.82}
+    #themeDecor .decor{position:absolute;display:block;user-select:none;will-change:transform,opacity;animation:decorFloat var(--duration,9s) ease-in-out infinite alternate;animation-delay:var(--delay,0s);filter:drop-shadow(0 2px 8px rgba(0,0,0,.12))}
+    #themeDecor .star{color:#fff8c9;text-shadow:0 0 7px #fff,0 0 16px #a78bfa}
+    #themeDecor .bubble{border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(125,211,252,.2)}
+    #themeDecor .glow{border-radius:50%;filter:blur(24px);opacity:.25}
+    @keyframes decorFloat{from{transform:translate3d(0,0,0) rotate(-8deg);opacity:.45}to{transform:translate3d(12px,-24px,0) rotate(12deg);opacity:1}}
+    @keyframes twinkle{0%,100%{opacity:.35;scale:.75}50%{opacity:1;scale:1.2}}
+    #themeDecor .twinkle{animation:twinkle 2.8s ease-in-out infinite}
+    .container,footer.card{position:relative;z-index:1}
+    @media(prefers-reduced-motion:reduce){#themeDecor .decor{animation:none!important}}
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:20px;transition:background .25s,color .25s}
     .container{max-width:780px;margin:0 auto}
@@ -88,6 +99,7 @@
   </style>
 </head>
 <body data-theme="acik">
+  <div id="themeDecor" aria-hidden="true"></div>
   <main class="container">
     <section class="card hero">
       <div class="hero-top">
@@ -207,11 +219,44 @@ document.getElementById("languageSelect").addEventListener("change",function(e){
 applyLanguage();
 
 renderAudienceExamples();
+
+function renderThemeDecor(theme){
+  const decor=document.getElementById("themeDecor");
+  const sets={
+    acik:{items:["✦","✧","✦","·","✧","✦"],sizes:[15,20,12,24,17,13]},
+    gece:{items:["☾","✦","✧","★","✦","✧"],sizes:[30,17,22,15,19,13]},
+    okyanus:{items:["◦","◯","○","◦","◯","○","〰"],sizes:[18,30,12,24,36,15,28]},
+    doga:{items:["🍃","🌿","🍀","🍃","🌱","🍃"],sizes:[24,28,20,18,22,26]},
+    gunbatimi:{items:["☀","☁","☁","✦","☀"],sizes:[42,35,27,16,22]},
+    lavanta:{items:["✿","❀","✧","✿","❀","✧"],sizes:[24,20,17,28,18,14]},
+    gul:{items:["🌸","❀","🌺","✿","🌸","❀"],sizes:[23,20,26,18,22,17]},
+    aurora:{items:["●","●","✧","●","✦"],sizes:[95,125,17,80,15]},
+    grafit:{items:["◇","◆","▪","◇","·","◆"],sizes:[24,17,13,30,20,15]},
+    uzay:{items:["✦","★","✧","✦","⋆","★","✧","✦","·","✶","★","✧"],sizes:[18,24,14,12,22,16,20,13,26,17,11,19]}
+  };
+  const config=sets[theme]||sets.acik;
+  decor.replaceChildren();
+  config.items.forEach((symbol,index)=>{
+    const item=document.createElement("span");
+    item.className="decor "+(theme==="uzay"||theme==="gece"?"star twinkle":theme==="okyanus"?"bubble":theme==="aurora"?"glow":"");
+    item.textContent=symbol;
+    item.style.left=((index*37+11)%96)+"%";
+    item.style.top=((index*53+7)%91)+"%";
+    item.style.fontSize=(config.sizes[index]||18)+"px";
+    item.style.setProperty("--duration",(6+(index%5)*1.7)+"s");
+    item.style.setProperty("--delay",(-index*.8)+"s");
+    if(theme==="aurora") item.style.background=["#34d399","#22d3ee","#a78bfa","#2dd4bf","#60a5fa"][index%5];
+    if(theme==="okyanus"){item.style.width=(12+(index%4)*9)+"px";item.style.height=item.style.width}
+    decor.appendChild(item);
+  });
+}
+
 function setTheme(theme){
   const allowed=["acik","gece","okyanus","doga","gunbatimi","lavanta","gul","aurora","grafit","uzay"];
   if(!allowed.includes(theme)) theme="acik";
   document.body.setAttribute("data-theme",theme);
   localStorage.setItem("sc-theme",theme);
+  renderThemeDecor(theme);
   document.querySelectorAll("[data-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===theme)));
 }
 setTheme(localStorage.getItem("sc-theme")||"acik");
