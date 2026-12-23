@@ -21,7 +21,17 @@ export default async function handler(req, res) {
     poster: "Konu için yaratıcı bir POSTER metni ve tasarım konsepti oluştur. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"kısa üst etiket\",\"title\":\"güçlü kısa başlık\",\"subtitle\":\"kısa mesaj\",\"body\":\"posterde yer alacak 2-4 kısa cümle\",\"callToAction\":\"harekete çağrı\",\"footer\":\"kısa kapanış\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Bilinmeyen tarih veya yer uydurma.",
     afis: "Konu için DUYURU veya ETKİNLİK AFİŞİ oluştur. Poster modundan farklı olarak etkinlik/duyuru düzeni kullan. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"DUYURU veya ETKİNLİK gibi üst etiket\",\"title\":\"ana başlık\",\"subtitle\":\"etkinliğin kısa özeti\",\"body\":\"kim-ne-nerede-ne zaman hakkında kısa bilgi; bilinmeyenleri uydurma\",\"callToAction\":\"katılım veya bilgi çağrısı\",\"footer\":\"kısa not\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Afiş metni net ve okunabilir olsun."
   };
-  const audienceInstruction = "ADAPT TO THE USER: First notice whether the user explicitly says who they are or what level they have (for example: engineer, student, teacher, beginner, experienced professional, entrepreneur, parent). If they do, adapt the explanation to that context without stereotyping: for an engineer or experienced professional, give appropriately deeper technical detail, relevant terminology, assumptions, trade-offs and examples; for a student or beginner, explain in plain language, define difficult terms and use simple examples while still giving a complete and useful answer; for a teacher, focus on clear teaching explanations and learning activities; for an entrepreneur or manager, emphasize practical decisions, planning, risks and next steps. If no role or level is stated, answer for a general audience. Never infer a profession, age, ability or expertise from unrelated clues. If the user's role is ambiguous, do not guess. Keep the answer relevant to the actual question; do not add irrelevant detail just because a role is mentioned.";
+  const audience = typeof req.body?.audience === "string" ? req.body.audience : "general";
+  const audienceInstructions = {
+    general: "Yanıtı genel okuyucuya uygun, anlaşılır ve dengeli ayrıntıda ver.",
+    student: "Kullanıcı Öğrenci profilini seçti. Konuyu öğretici ve anlaşılır biçimde açıkla; zor terimleri tanımla ve uygun olduğunda basit örnek ver. Yanıtı gereksiz yere yüzeyselleştirme.",
+    engineer: "Kullanıcı Mühendis profilini seçti. Konuya uygunsa daha derin teknik ayrıntı, doğru terminoloji, varsayımlar, yöntemlerin artı-eksi yönleri ve somut örnekler sun. Konuyla ilgisiz teknik ayrıntı ekleme.",
+    teacher: "Kullanıcı Öğretmen profilini seçti. Açıklamayı öğretimde kullanılabilecek netlikte sun; uygun olduğunda örnek, etkinlik veya konuyu anlatma yaklaşımı ekle.",
+    beginner: "Kullanıcı Yeni Başlayan profilini seçti. Temelden başla, adımları sırayla açıkla, teknik terimleri tanımla ve kolay bir örnek kullan.",
+    expert: "Kullanıcı Uzman profilini seçti. Konuya uygunsa ileri düzey kavramlar, nüanslar, varsayımlar ve kısa teknik değerlendirme sun; temel bilgileri gereksiz yere uzatma.",
+    entrepreneur: "Kullanıcı Girişimci profilini seçti. Pratik kararlar, uygulanabilir plan, fırsatlar, riskler ve sonraki adımlara odaklan."
+  };
+  const audienceInstruction = audienceInstructions[audience] || audienceInstructions.general;
   const system = "You are a helpful, creative assistant. Be polite, clear, age-appropriate and concise. Do not provide dangerous or harmful instructions; offer safe alternatives. " + audienceInstruction + " " + languageInstruction;
 
   try {
