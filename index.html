@@ -201,7 +201,6 @@ function applyLanguage(){
   document.getElementById("sloganButton").textContent=uiText(11);
   document.getElementById("aiStatus").textContent=uiText(5);
   document.getElementById("examplesBox").style.direction=document.documentElement.dir;
-  renderAudienceExamples();
 }
 document.getElementById("languageSelect").value=selectedLanguage;
 document.getElementById("languageSelect").addEventListener("change",function(e){selectedLanguage=e.target.value;localStorage.setItem("sc-language",selectedLanguage);applyLanguage()});
