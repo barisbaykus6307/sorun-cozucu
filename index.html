@@ -12,6 +12,12 @@
     body[data-theme="okyanus"]{--bg:#ecfeff;--card:#fff;--text:#083344;--muted:#155e75;--accent:#0284c7;--accent-text:#fff;--border:#bae6fd;--chip-bg:#e0f2fe}
     body[data-theme="doga"]{--bg:#f0fdf4;--card:#fff;--text:#14532d;--muted:#166534;--accent:#16a34a;--accent-text:#fff;--border:#bbf7d0;--chip-bg:#dcfce7}
     body[data-theme="gunbatimi"]{--bg:#fff7ed;--card:#fff;--text:#431407;--muted:#9a3412;--accent:#ea580c;--accent-text:#fff;--border:#fed7aa;--chip-bg:#ffedd5}
+
+    body[data-theme="lavanta"]{--bg:#f5f3ff;--card:#fff;--text:#312e81;--muted:#6d5cae;--accent:#7c3aed;--accent-text:#fff;--border:#ddd6fe;--chip-bg:#ede9fe}
+    body[data-theme="gul"]{--bg:#fff1f2;--card:#fff;--text:#881337;--muted:#9f4563;--accent:#e11d48;--accent-text:#fff;--border:#fecdd3;--chip-bg:#ffe4e6}
+    body[data-theme="aurora"]{--bg:#ecfdf5;--card:#fff;--text:#064e3b;--muted:#047857;--accent:#059669;--accent-text:#fff;--border:#a7f3d0;--chip-bg:#d1fae5}
+    body[data-theme="grafit"]{--bg:#111827;--card:#1f2937;--text:#f9fafb;--muted:#cbd5e1;--accent:#a78bfa;--accent-text:#171329;--border:#374151;--chip-bg:#374151}
+    body[data-theme="uzay"]{--bg:#0b1026;--card:#171d3a;--text:#f5f3ff;--muted:#c4b5fd;--accent:#c084fc;--accent-text:#24113b;--border:#373568;--chip-bg:#25264b}
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:20px;transition:background .25s,color .25s}
     .container{max-width:780px;margin:0 auto}
@@ -57,6 +63,25 @@
     .row button{padding:11px 17px;border-radius:12px}
     .row .primary{box-shadow:0 6px 16px rgba(37,99,235,.2)}
     .assistant-badge{display:inline-block}
+
+    .card{transition:background .25s,border-color .25s,box-shadow .25s,transform .2s}
+    .card:not(.hero):hover{box-shadow:0 18px 44px rgba(15,23,42,.09)}
+    body[data-theme="lavanta"] .hero{background:linear-gradient(130deg,#312e81,#7c3aed 58%,#c084fc)}
+    body[data-theme="gul"] .hero{background:linear-gradient(130deg,#881337,#e11d48 58%,#fb7185)}
+    body[data-theme="aurora"] .hero{background:linear-gradient(130deg,#064e3b,#059669 58%,#2dd4bf)}
+    body[data-theme="gece"] .hero,body[data-theme="grafit"] .hero{background:linear-gradient(130deg,#111827,#334155 58%,#475569)}
+    body[data-theme="uzay"] .hero{background:linear-gradient(130deg,#171d3a,#4338ca 58%,#9333ea)}
+    body[data-theme="gunbatimi"] .hero{background:linear-gradient(130deg,#7c2d12,#ea580c 58%,#f59e0b)}
+    body[data-theme="doga"] .hero{background:linear-gradient(130deg,#14532d,#16a34a 58%,#84cc16)}
+    body[data-theme="okyanus"] .hero{background:linear-gradient(130deg,#083344,#0284c7 58%,#22d3ee)}
+    .hero .themes button{color:#fff;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3)}
+    .hero .themes button[aria-pressed="true"]{background:#fff;color:#1e3a8a;border-color:#fff;font-weight:800}
+    .theme-label{font-size:.82rem;font-weight:700;color:rgba(255,255,255,.8);margin:16px 0 0}
+    .themes{gap:8px}
+    .themes button{padding:9px 13px;font-weight:600}
+    .hero .themes{position:relative;z-index:1}
+    .hero .themes button:hover{background:rgba(255,255,255,.25)}
+    .hero .themes button:focus-visible{outline-color:#fff}
     .themes button{border-radius:999px}
     footer.card{margin-top:20px}
     @media(max-width:520px){body{padding:14px 10px}.card{padding:18px}.hero{padding:23px 19px}.hero:after{right:8px;font-size:145px}.row button{flex:1}.audience-btn{flex:1;min-width:calc(50% - 9px)}}
@@ -72,8 +97,18 @@
         <a class="assistant-badge" href="https://meteai.vercel.app" target="_blank" rel="noopener noreferrer">ChatGPT · METAAİ ↗</a>
       </div>
       <label for="languageSelect" id="languageLabel">Dil seçimi</label><select id="languageSelect" style="display:block;width:100%;max-width:260px;padding:10px;margin:8px 0 12px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.13);color:var(--text);font:inherit"><option value="tr">Türkçe</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="zh">中文</option><option value="ja">日本語</option><option value="pt">Português</option></select>
-      <div class="themes" aria-label="Tema seçimi">
-        <button type="button" onclick="setTheme('acik')">Açık</button><button type="button" onclick="setTheme('gece')">Gece</button><button type="button" onclick="setTheme('okyanus')">Okyanus</button><button type="button" onclick="setTheme('doga')">Doğa</button><button type="button" onclick="setTheme('gunbatimi')">Gün Batımı</button>
+      <div class="theme-label">🎨 Arka planını seç</div>
+      <div class="themes" id="themeOptions" aria-label="Arka plan seçimi">
+        <button type="button" data-theme-choice="acik" aria-pressed="true" onclick="setTheme('acik')">☀️ Açık</button>
+        <button type="button" data-theme-choice="gece" aria-pressed="false" onclick="setTheme('gece')">🌙 Gece</button>
+        <button type="button" data-theme-choice="okyanus" aria-pressed="false" onclick="setTheme('okyanus')">🌊 Okyanus</button>
+        <button type="button" data-theme-choice="doga" aria-pressed="false" onclick="setTheme('doga')">🌿 Doğa</button>
+        <button type="button" data-theme-choice="gunbatimi" aria-pressed="false" onclick="setTheme('gunbatimi')">🌅 Gün Batımı</button>
+        <button type="button" data-theme-choice="lavanta" aria-pressed="false" onclick="setTheme('lavanta')">💜 Lavanta</button>
+        <button type="button" data-theme-choice="gul" aria-pressed="false" onclick="setTheme('gul')">🌸 Gül</button>
+        <button type="button" data-theme-choice="aurora" aria-pressed="false" onclick="setTheme('aurora')">🟢 Aurora</button>
+        <button type="button" data-theme-choice="grafit" aria-pressed="false" onclick="setTheme('grafit')">🩶 Grafit</button>
+        <button type="button" data-theme-choice="uzay" aria-pressed="false" onclick="setTheme('uzay')">🪐 Uzay</button>
       </div>
     </section>
     <section class="card">
@@ -150,7 +185,14 @@ const ornekler=[
 ];
 const examplesBox=document.getElementById("examplesBox");
 ornekler.forEach(txt=>{const btn=document.createElement("button");btn.type="button";btn.textContent=txt;btn.onclick=()=>{document.getElementById("problemInput").value=txt;cozumGoster()};examplesBox.appendChild(btn)});
-function setTheme(theme){document.body.setAttribute("data-theme",theme)}
+function setTheme(theme){
+  const allowed=["acik","gece","okyanus","doga","gunbatimi","lavanta","gul","aurora","grafit","uzay"];
+  if(!allowed.includes(theme)) theme="acik";
+  document.body.setAttribute("data-theme",theme);
+  localStorage.setItem("sc-theme",theme);
+  document.querySelectorAll("[data-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===theme)));
+}
+setTheme(localStorage.getItem("sc-theme")||"acik");
 function temizle(){document.getElementById("problemInput").value="";document.getElementById("resultCard").style.display="none";document.getElementById("problemInput").focus()}
 async function linkKopyala(){
   const val=document.getElementById("siteUrlInput").value.trim(),status=document.getElementById("copyStatus");
