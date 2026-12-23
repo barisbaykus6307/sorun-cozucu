@@ -178,6 +178,32 @@ const audienceExamples = {
   expert:["Makine öğrenmesinde aşırı öğrenme ve düzenlileştirmeyi karşılaştır.","Dağıtık sistemlerde tutarlılık ödünleşimlerini açıkla.","Bir veri kümesinde yanlılık ve varyans nasıl değerlendirilir?","Mikroservis mimarisinde gözlemlenebilirlik stratejisi öner."],
   entrepreneur:["Küçük bir işletme için iş modeli taslağı hazırla.","Yeni bir ürün fikrini doğrulamak için pazar araştırması planla.","Sınırlı bütçeyle müşteri kazanma stratejileri öner.","Bir girişimin ilk 90 günlük yol haritasını oluştur."]
 };
+const LOCALE_UI = {
+tr:{title:"Sorun Çözücü",subtitle:"Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.",language:"Dil seçimi",themeLabel:"🎨 Arka planını seç",themes:["Açık","Gece","Okyanus","Doğa","Gün Batımı","Lavanta","Gül","Aurora","Grafit","Uzay"],audienceTitle:"Nasıl bir anlatım istersin?",audienceHelp:"Sana uygun cevap için bir profil seç. İstersen Genel seçeneğinde kal.",roles:["Genel","Öğrenci","Mühendis","Öğretmen","Yeni Başlayan","Uzman","Girişimci"],problem:"Sorununu veya merak ettiğin şeyi yaz:",placeholder:"Örneğin: Ders çalışmaya başlamakta zorlanıyorum...",solve:"Çözüm Üret",clear:"Temizle",status:"Sorunu yaz, yapay zekâ sana özel öneriler hazırlasın.",makers:"Yapımcılar",tooLong:"Lütfen sorunu 3000 karakterden kısa yaz.",apiError:"Yapay zekâ şu anda yanıt veremiyor.",empty:"Yapay zekâ boş yanıt verdi. Tekrar deneyebilirsin.",timeout:"Yanıt çok uzun sürdü. Daha kısa bir soruyla tekrar dene.",loading:"Yapay zekâ yanıtlıyor..."},
+en:{title:"Problem Solver",subtitle:"Step-by-step ideas for everyday problems, ideas, and questions.",language:"Choose language",themeLabel:"🎨 Choose your background",themes:["Light","Night","Ocean","Nature","Sunset","Lavender","Rose","Aurora","Graphite","Space"],audienceTitle:"What explanation style do you prefer?",audienceHelp:"Choose a profile for a tailored answer, or keep General.",roles:["General","Student","Engineer","Teacher","Beginner","Expert","Entrepreneur"],problem:"Describe your problem or question:",placeholder:"For example: I find it hard to start studying...",solve:"Get a solution",clear:"Clear",status:"Write your question and AI will prepare suggestions.",makers:"Created by",tooLong:"Please keep your question under 3,000 characters.",apiError:"AI is unable to respond right now.",empty:"AI returned an empty answer. Please try again.",timeout:"The response took too long. Try a shorter question.",loading:"AI is responding..."},
+es:{title:"Solucionador de problemas",subtitle:"Ideas paso a paso para problemas y preguntas cotidianas.",language:"Elegir idioma",themeLabel:"🎨 Elige tu fondo",themes:["Claro","Noche","Océano","Naturaleza","Atardecer","Lavanda","Rosa","Aurora","Grafito","Espacio"],audienceTitle:"¿Qué estilo de explicación prefieres?",audienceHelp:"Elige un perfil para adaptar la respuesta o deja General.",roles:["General","Estudiante","Ingeniero","Profesor","Principiante","Experto","Emprendedor"],problem:"Describe tu problema o pregunta:",placeholder:"Por ejemplo: Me cuesta empezar a estudiar...",solve:"Obtener solución",clear:"Borrar",status:"Escribe tu pregunta y la IA preparará sugerencias.",makers:"Creado por",tooLong:"Escribe menos de 3000 caracteres.",apiError:"La IA no puede responder ahora.",empty:"La IA devolvió una respuesta vacía. Inténtalo de nuevo.",timeout:"La respuesta tardó demasiado. Prueba con una pregunta más corta.",loading:"La IA está respondiendo..."},
+fr:{title:"Résolveur de problèmes",subtitle:"Des idées étape par étape pour les problèmes et questions du quotidien.",language:"Choisir la langue",themeLabel:"🎨 Choisissez votre arrière-plan",themes:["Clair","Nuit","Océan","Nature","Coucher de soleil","Lavande","Rose","Aurore","Graphite","Espace"],audienceTitle:"Quel style d’explication préférez-vous ?",audienceHelp:"Choisissez un profil pour adapter la réponse ou gardez Général.",roles:["Général","Étudiant","Ingénieur","Enseignant","Débutant","Expert","Entrepreneur"],problem:"Décrivez votre problème ou votre question :",placeholder:"Exemple : J’ai du mal à commencer à étudier...",solve:"Trouver une solution",clear:"Effacer",status:"Écrivez votre question et l’IA préparera des suggestions.",makers:"Créé par",tooLong:"Veuillez écrire moins de 3000 caractères.",apiError:"L’IA ne peut pas répondre pour le moment.",empty:"L’IA a renvoyé une réponse vide. Réessayez.",timeout:"La réponse prend trop de temps. Essayez une question plus courte.",loading:"L’IA répond..."},
+de:{title:"Problemlöser",subtitle:"Schrittweise Ideen für alltägliche Probleme und Fragen.",language:"Sprache wählen",themeLabel:"🎨 Hintergrund auswählen",themes:["Hell","Nacht","Ozean","Natur","Sonnenuntergang","Lavendel","Rose","Aurora","Graphit","Weltraum"],audienceTitle:"Welchen Erklärstil bevorzugst du?",audienceHelp:"Wähle ein Profil für eine passende Antwort oder bleibe bei Allgemein.",roles:["Allgemein","Schüler","Ingenieur","Lehrer","Anfänger","Experte","Unternehmer"],problem:"Beschreibe dein Problem oder deine Frage:",placeholder:"Zum Beispiel: Ich kann schwer mit dem Lernen anfangen...",solve:"Lösung finden",clear:"Löschen",status:"Stelle deine Frage. Die KI erstellt Vorschläge.",makers:"Erstellt von",tooLong:"Bitte schreibe weniger als 3000 Zeichen.",apiError:"Die KI kann gerade nicht antworten.",empty:"Die KI hat eine leere Antwort zurückgegeben. Bitte erneut versuchen.",timeout:"Die Antwort dauert zu lange. Versuche eine kürzere Frage.",loading:"Die KI antwortet..."},
+ar:{title:"حلّ المشكلات",subtitle:"أفكار وخطوات عملية للمشكلات والأسئلة اليومية.",language:"اختر اللغة",themeLabel:"🎨 اختر الخلفية",themes:["فاتح","ليلي","المحيط","الطبيعة","غروب الشمس","لافندر","وردي","الشفق","رمادي","الفضاء"],audienceTitle:"ما أسلوب الشرح الذي تفضله؟",audienceHelp:"اختر ملفًا شخصيًا لتخصيص الإجابة أو اترك الخيار عام.",roles:["عام","طالب","مهندس","معلم","مبتدئ","خبير","رائد أعمال"],problem:"اكتب مشكلتك أو سؤالك:",placeholder:"مثال: أجد صعوبة في بدء الدراسة...",solve:"احصل على حل",clear:"مسح",status:"اكتب سؤالك وسيقدم الذكاء الاصطناعي اقتراحات.",makers:"إعداد",tooLong:"يرجى كتابة أقل من 3000 حرف.",apiError:"لا يمكن للذكاء الاصطناعي الرد الآن.",empty:"كانت إجابة الذكاء الاصطناعي فارغة. حاول مرة أخرى.",timeout:"استغرقت الإجابة وقتًا طويلًا. جرّب سؤالًا أقصر.",loading:"الذكاء الاصطناعي يجيب..."},
+ru:{title:"Решатель проблем",subtitle:"Пошаговые идеи для повседневных проблем и вопросов.",language:"Выбрать язык",themeLabel:"🎨 Выберите фон",themes:["Светлая","Ночь","Океан","Природа","Закат","Лаванда","Роза","Аврора","Графит","Космос"],audienceTitle:"Какой стиль объяснения вам подходит?",audienceHelp:"Выберите профиль для персонального ответа или оставьте «Общий».",roles:["Общий","Ученик","Инженер","Учитель","Начинающий","Эксперт","Предприниматель"],problem:"Опишите проблему или задайте вопрос:",placeholder:"Например: Мне трудно начать заниматься...",solve:"Найти решение",clear:"Очистить",status:"Напишите вопрос, и ИИ подготовит рекомендации.",makers:"Создатели",tooLong:"Пожалуйста, напишите менее 3000 символов.",apiError:"ИИ сейчас не может ответить.",empty:"ИИ вернул пустой ответ. Попробуйте ещё раз.",timeout:"Ответ готовится слишком долго. Попробуйте задать вопрос короче.",loading:"ИИ отвечает..."},
+zh:{title:"问题解决助手",subtitle:"为日常问题和疑问提供循序渐进的建议。",language:"选择语言",themeLabel:"🎨 选择背景",themes:["浅色","夜晚","海洋","自然","日落","薰衣草","玫瑰","极光","石墨","太空"],audienceTitle:"你喜欢哪种讲解方式？",audienceHelp:"选择一个档案以获得适合你的回答，也可以保留“通用”。",roles:["通用","学生","工程师","教师","初学者","专家","创业者"],problem:"请描述你的问题：",placeholder:"例如：我很难开始学习……",solve:"获取解决方案",clear:"清除",status:"输入问题，人工智能将为你提供建议。",makers:"制作团队",tooLong:"请输入少于3000个字符的内容。",apiError:"人工智能暂时无法回复。",empty:"人工智能返回了空回答，请重试。",timeout:"回答耗时过长，请尝试输入更短的问题。",loading:"人工智能正在回复……"},
+ja:{title:"問題解決アシスタント",subtitle:"日常の問題や疑問に対する段階的なアイデア。",language:"言語を選択",themeLabel:"🎨 背景を選択",themes:["ライト","ナイト","海","自然","夕焼け","ラベンダー","ローズ","オーロラ","グラファイト","宇宙"],audienceTitle:"どの説明スタイルが好みですか？",audienceHelp:"回答を調整するプロフィールを選ぶか、「一般」のままにしてください。",roles:["一般","学生","エンジニア","教師","初心者","専門家","起業家"],problem:"問題や質問を入力してください：",placeholder:"例：勉強を始めるのが苦手です…",solve:"解決策を作成",clear:"クリア",status:"質問を入力するとAIが提案を作成します。",makers:"制作者",tooLong:"3000文字未満で入力してください。",apiError:"現在AIは回答できません。",empty:"AIの回答が空でした。もう一度お試しください。",timeout:"回答に時間がかかりすぎています。短い質問でお試しください。",loading:"AIが回答しています…"},
+pt:{title:"Solucionador de problemas",subtitle:"Ideias passo a passo para problemas e dúvidas do dia a dia.",language:"Escolher idioma",themeLabel:"🎨 Escolha o fundo",themes:["Claro","Noite","Oceano","Natureza","Pôr do sol","Lavanda","Rosa","Aurora","Grafite","Espaço"],audienceTitle:"Qual estilo de explicação você prefere?",audienceHelp:"Escolha um perfil para adaptar a resposta ou mantenha Geral.",roles:["Geral","Estudante","Engenheiro","Professor","Iniciante","Especialista","Empreendedor"],problem:"Descreva seu problema ou pergunta:",placeholder:"Por exemplo: Tenho dificuldade para começar a estudar...",solve:"Obter solução",clear:"Limpar",status:"Escreva sua pergunta e a IA preparará sugestões.",makers:"Criado por",tooLong:"Escreva menos de 3000 caracteres.",apiError:"A IA não pode responder neste momento.",empty:"A IA retornou uma resposta vazia. Tente novamente.",timeout:"A resposta demorou demais. Tente uma pergunta mais curta.",loading:"A IA está respondendo..."}
+};
+const ROLE_KEYS=["general","student","engineer","teacher","beginner","expert","entrepreneur"];
+const THEME_KEYS=["acik","gece","okyanus","doga","gunbatimi","lavanta","gul","aurora","grafit","uzay"];
+const ROLE_HELP={
+tr:["Genel anlatım: dengeli, anlaşılır ve pratik.","Öğrenci anlatımı: öğretici, sade ve örnekli.","Mühendis anlatımı: teknik ayrıntılı, yöntem ve gerekçe odaklı.","Öğretmen anlatımı: açıklayıcı, öğretim ve etkinlik odaklı.","Yeni başlayan anlatımı: temelden, adım adım.","Uzman anlatımı: ileri düzey, kısa ve teknik.","Girişimci anlatımı: plan, fırsat, risk ve uygulanabilir adımlar."],
+en:["General style: balanced, clear, and practical.","Student style: educational, simple, and example-based.","Engineering style: technical, detailed, and method-focused.","Teacher style: explanatory and activity-focused.","Beginner style: start with the basics, step by step.","Expert style: advanced, concise, and technical.","Entrepreneur style: plans, opportunities, risks, and actionable steps."],
+es:["Estilo general: equilibrado, claro y práctico.","Estilo estudiante: educativo, sencillo y con ejemplos.","Estilo ingeniería: técnico, detallado y centrado en métodos.","Estilo docente: explicativo y orientado a actividades.","Estilo principiante: desde lo básico, paso a paso.","Estilo experto: avanzado, conciso y técnico.","Estilo emprendedor: planes, oportunidades, riesgos y acciones."],
+fr:["Style général : équilibré, clair et pratique.","Style étudiant : pédagogique, simple et illustré.","Style ingénieur : technique, détaillé et méthodique.","Style enseignant : explicatif et axé sur les activités.","Style débutant : les bases, étape par étape.","Style expert : avancé, concis et technique.","Style entrepreneur : plans, opportunités, risques et actions."],
+de:["Allgemeiner Stil: ausgewogen, klar und praktisch.","Schülerstil: lehrreich, einfach und mit Beispielen.","Ingenieurstil: technisch, detailliert und methodisch.","Lehrerstil: erklärend und aktivitätsorientiert.","Anfängerstil: Schritt für Schritt von Grund auf.","Expertenstil: fortgeschritten, knapp und technisch.","Unternehmerstil: Pläne, Chancen, Risiken und konkrete Schritte."],
+ar:["أسلوب عام: متوازن وواضح وعملي.","أسلوب الطالب: تعليمي وبسيط ومدعوم بالأمثلة.","أسلوب المهندس: تقني ومفصل ويركز على المنهجية.","أسلوب المعلم: توضيحي ويركز على الأنشطة.","أسلوب المبتدئ: من الأساسيات خطوة بخطوة.","أسلوب الخبير: متقدم ومختصر وتقني.","أسلوب رائد الأعمال: خطط وفرص ومخاطر وخطوات عملية."],
+ru:["Общий стиль: сбалансированный, понятный и практичный.","Стиль ученика: обучающий, простой, с примерами.","Стиль инженера: технический, подробный, с акцентом на методы.","Стиль учителя: объяснительный, ориентированный на занятия.","Стиль новичка: от основ, шаг за шагом.","Стиль эксперта: продвинутый, краткий и технический.","Стиль предпринимателя: планы, возможности, риски и действия."],
+zh:["通用风格：均衡、清晰、实用。","学生风格：教学式、简单并配有示例。","工程师风格：技术性强、详细并注重方法。","教师风格：解释清晰并注重教学活动。","初学者风格：从基础开始，循序渐进。","专家风格：高级、简洁、专业。","创业者风格：计划、机会、风险和可执行步骤。"],
+ja:["一般向け：バランスよく、分かりやすく実用的。","学生向け：教育的で、簡潔な例を使う説明。","エンジニア向け：技術的で詳細、手法を重視。","教師向け：説明的で授業や活動を重視。","初心者向け：基礎から段階的に説明。","専門家向け：高度で簡潔、技術的。","起業家向け：計画、機会、リスク、実行手順。"],
+pt:["Estilo geral: equilibrado, claro e prático.","Estilo estudante: educativo, simples e com exemplos.","Estilo engenharia: técnico, detalhado e focado em métodos.","Estilo professor: explicativo e voltado a atividades.","Estilo iniciante: desde o básico, passo a passo.","Estilo especialista: avançado, conciso e técnico.","Estilo empreendedor: planos, oportunidades, riscos e ações."]
+};
 function renderAudienceExamples(){
   const box=document.getElementById("examplesBox");
   box.replaceChildren();
@@ -188,7 +214,8 @@ function renderAudienceExamples(){
     btn.addEventListener("click",()=>{document.getElementById("problemInput").value=txt;cozumGoster()});
     box.appendChild(btn);
   });
-  document.getElementById("audienceHelp").textContent=audienceDescriptions[selectedAudience]||audienceDescriptions.general;
+  const locale=ROLE_HELP[selectedLanguage]||ROLE_HELP.en;
+  document.getElementById("audienceHelp").textContent=locale[ROLE_KEYS.indexOf(selectedAudience)]||locale[0];
 }
 document.querySelectorAll(".audience-btn").forEach(button=>{
   button.setAttribute("aria-pressed",String(button.dataset.audience===selectedAudience));
@@ -202,17 +229,29 @@ document.querySelectorAll(".audience-btn").forEach(button=>{
 if (!UI_TEXT[selectedLanguage]) selectedLanguage = "tr";
 function uiText(i){return UI_TEXT[selectedLanguage][i] || UI_TEXT.tr[i]}
 function applyLanguage(){
+  const t=LOCALE_UI[selectedLanguage]||LOCALE_UI.en;
   document.documentElement.lang=selectedLanguage;
   document.documentElement.dir=selectedLanguage==="ar"?"rtl":"ltr";
-  document.getElementById("subtitle").textContent=uiText(0);
-  document.getElementById("languageLabel").textContent=selectedLanguage==="tr"?"Dil seçimi":"Language";
-  document.getElementById("problemLabel").innerHTML="<strong>"+uiText(1)+"</strong>";
-  document.getElementById("problemInput").placeholder=uiText(2);
-  document.getElementById("solveButton").textContent=uiText(3);
-  document.getElementById("clearButton").textContent=uiText(4);
+  document.title=t.title;
+  document.querySelector('meta[name="description"]').content=t.subtitle;
+  document.getElementById("subtitle").textContent=t.subtitle;
+  document.getElementById("languageLabel").textContent=t.language;
+  document.getElementById("problemLabel").innerHTML="<strong>"+t.problem+"</strong>";
+  document.getElementById("problemInput").placeholder=t.placeholder;
+  document.getElementById("solveButton").textContent=t.solve;
+  document.getElementById("clearButton").textContent=t.clear;
   document.getElementById("sloganButton").textContent=uiText(11);
-  document.getElementById("aiStatus").textContent=uiText(5);
+  document.getElementById("aiStatus").textContent=t.status;
+  document.querySelector(".theme-label").textContent=t.themeLabel;
+  document.getElementById("themeOptions").setAttribute("aria-label",t.themeLabel.replace("🎨 ",""));
+  document.querySelectorAll("[data-theme-choice]").forEach((button,i)=>{button.textContent=["☀️ ","🌙 ","🌊 ","🌿 ","🌅 ","💜 ","🌸 ","🟢 ","🩶 ","🪐 "][i]+t.themes[i]});
+  document.getElementById("audienceHeading").textContent=t.audienceTitle;
+  document.getElementById("audienceOptions").setAttribute("aria-label",t.audienceTitle);
+  document.querySelectorAll(".audience-btn").forEach((button,i)=>{button.textContent=["🌐 ","🎓 ","⚙️ ","📚 ","🌱 ","🧠 ","🚀 "][i]+t.roles[i]});
+  document.querySelector('footer[aria-label="Yapımcılar"] strong').textContent=t.makers;
   document.getElementById("examplesBox").style.direction=document.documentElement.dir;
+  document.getElementById("audienceHelp").textContent=t.audienceHelp;
+  renderAudienceExamples();
 }
 document.getElementById("languageSelect").value=selectedLanguage;
 document.getElementById("languageSelect").addEventListener("change",function(e){selectedLanguage=e.target.value;localStorage.setItem("sc-language",selectedLanguage);applyLanguage()});
@@ -348,9 +387,9 @@ async function cozumGoster(mode="solve"){
   const idleText=sloganMode?uiText(11):uiText(3);
   const problem=input.value.trim();
   if(!problem){status.textContent=uiText(6);input.focus();return}
-  if(problem.length>3000){status.textContent="Lütfen sorunu 3000 karakterden kısa yaz.";return}
+  if(problem.length>3000){status.textContent=(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).tooLong;return}
   const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
-  actionButton.disabled=true;actionButton.textContent=uiText(7);
+  actionButton.disabled=true;actionButton.textContent=(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).loading;
   status.textContent=uiText(8);
   card.style.display="none";
   const controller=new AbortController();
@@ -363,8 +402,8 @@ async function cozumGoster(mode="solve"){
       signal:controller.signal
     });
     const payload=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(payload.error||"Yapay zekâ şu anda yanıt veremiyor.");
-    if(typeof payload.text!=="string"||!payload.text.trim()) throw new Error("Yapay zekâ boş yanıt verdi. Tekrar deneyebilirsin.");
+    if(!response.ok) throw new Error(payload.error||(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).apiError);
+    if(typeof payload.text!=="string"||!payload.text.trim()) throw new Error((LOCALE_UI[selectedLanguage]||LOCALE_UI.en).empty);
     document.getElementById("resultTitle").textContent=sloganMode?uiText(12):uiText(10);
     stepsEl.replaceChildren();
     const answer=document.createElement("div");
@@ -376,10 +415,10 @@ async function cozumGoster(mode="solve"){
     card.style.display="block";
     status.textContent=uiText(9)+" ("+(payload.provider==="meteai"?"MeteAI":"AI")+")";
   }catch(error){
-    status.textContent=error.name==="AbortError"?"Yanıt çok uzun sürdü. Daha kısa bir soruyla tekrar dene.":error.message;
+    status.textContent=error.name==="AbortError"?(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).timeout:error.message;
   }finally{
     clearTimeout(timeout);
-    actionButton.disabled=false;actionButton.textContent=idleText;
+    actionButton.disabled=false;actionButton.textContent=sloganMode?uiText(11):(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).solve;
   }
 }
 document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
