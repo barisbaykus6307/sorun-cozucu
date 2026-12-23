@@ -54,7 +54,7 @@ export default async function handler(req, res) {
     };
     if (mode === "poster" || mode === "afis") body.format = "json";
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 240000);
+    const timeout = setTimeout(() => controller.abort(), 50000);
     let upstream;
     try {
       upstream = await fetch("https://mlvoca.com/api/generate", {
