@@ -232,7 +232,7 @@ function renderThemeDecor(theme){
     gul:{items:["🌸","❀","🌺","✿","🌸","❀"],sizes:[23,20,26,18,22,17]},
     aurora:{items:["●","●","✧","●","✦"],sizes:[95,125,17,80,15]},
     grafit:{items:["◇","◆","▪","◇","·","◆"],sizes:[24,17,13,30,20,15]},
-    uzay:{items:["✦","★","✧","✦","⋆","★","✧","✦","·","✶","★","✧"],sizes:[18,24,14,12,22,16,20,13,26,17,11,19]}
+    uzay:{items:Array.from({length:65},(_,i)=>["✦","★","✧","⋆","✶","·","✷","✹"][i%8]),sizes:Array.from({length:65},(_,i)=>9+(i*7)%22)}
   };
   const config=sets[theme]||sets.acik;
   decor.replaceChildren();
