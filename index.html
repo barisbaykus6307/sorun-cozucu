@@ -35,23 +35,61 @@
     .tip{background:var(--chip-bg);padding:12px;border-radius:10px;color:var(--muted);font-size:.92rem}
     .examples button{text-align:left}
     .ai-status{margin-top:10px;color:var(--muted);font-size:.92rem}
-    @media(max-width:520px){body{padding:12px}.card{padding:16px}.row button{flex:1}}
+    /* Modern ana ekran */
+    body{padding:28px 16px;background:radial-gradient(ellipse at 12% 0%,rgba(37,99,235,.14),transparent 38%),radial-gradient(ellipse at 95% 12%,rgba(14,165,233,.12),transparent 34%),var(--bg)}
+    .container{max-width:860px}
+    .card{border-radius:22px;padding:24px;box-shadow:0 14px 40px rgba(15,23,42,.07)}
+    .hero{position:relative;overflow:hidden;padding:30px;background:linear-gradient(130deg,#172554,#1d4ed8 58%,#0ea5e9);color:#fff;border:0;box-shadow:0 18px 45px rgba(37,99,235,.22)}
+    .hero:after{content:"✦";position:absolute;right:32px;bottom:-42px;font-size:190px;line-height:1;color:rgba(255,255,255,.08);pointer-events:none}
+    .hero h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.045em}
+    .hero .sub{color:rgba(255,255,255,.82);max-width:540px;line-height:1.6}
+    .hero .assistant-badge{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);text-decoration:none;backdrop-filter:blur(8px)}
+    .hero-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
+    .hero-mark{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.16);font-size:25px;margin-bottom:12px}
+    .hero .hero-copy{position:relative;z-index:1}
+    .section-heading{margin:0 0 6px;font-size:1.18rem;letter-spacing:-.02em}
+    .section-help{margin:0 0 15px;color:var(--muted);font-size:.9rem}
+    .audience-options{display:flex;flex-wrap:wrap;gap:9px}
+    .audience-btn{border-radius:999px;padding:10px 15px;font-weight:600}
+    .audience-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent);box-shadow:0 5px 14px rgba(37,99,235,.18)}
+    .input-card textarea{min-height:130px;font-size:1.02rem;line-height:1.55}
+    .row{gap:9px}
+    .row button{padding:11px 17px;border-radius:12px}
+    .row .primary{box-shadow:0 6px 16px rgba(37,99,235,.2)}
+    .assistant-badge{display:inline-block}
+    .themes button{border-radius:999px}
+    footer.card{margin-top:20px}
+    @media(max-width:520px){body{padding:14px 10px}.card{padding:18px}.hero{padding:23px 19px}.hero:after{right:8px;font-size:145px}.row button{flex:1}.audience-btn{flex:1;min-width:calc(50% - 9px)}}
   </style>
 </head>
 <body data-theme="acik">
   <main class="container">
-    <section class="card">
-      <div class="brand-row"><h1>Sorun Çözücü</h1><a class="assistant-badge" href="https://meteai.vercel.app" target="_blank" rel="noopener noreferrer">ChatGPT · METAAİ ↗</a></div>
-      <p class="sub" id="subtitle">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p><label for="languageSelect" id="languageLabel">Dil seçimi</label><select id="languageSelect" style="display:block;width:100%;padding:10px;margin:8px 0 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit"><option value="tr">Türkçe</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="zh">中文</option><option value="ja">日本語</option><option value="pt">Português</option></select>
+    <section class="card hero">
+      <div class="hero-top">
+        <div class="hero-copy"><div class="hero-mark" aria-hidden="true">✦</div><h1>Sorun Çözücü</h1>
+          <p class="sub" id="subtitle">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p>
+        </div>
+        <a class="assistant-badge" href="https://meteai.vercel.app" target="_blank" rel="noopener noreferrer">ChatGPT · METAAİ ↗</a>
+      </div>
+      <label for="languageSelect" id="languageLabel">Dil seçimi</label><select id="languageSelect" style="display:block;width:100%;max-width:260px;padding:10px;margin:8px 0 12px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.13);color:var(--text);font:inherit"><option value="tr">Türkçe</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="zh">中文</option><option value="ja">日本語</option><option value="pt">Português</option></select>
       <div class="themes" aria-label="Tema seçimi">
-        <button type="button" onclick="setTheme('acik')">Açık</button>
-        <button type="button" onclick="setTheme('gece')">Gece</button>
-        <button type="button" onclick="setTheme('okyanus')">Okyanus</button>
-        <button type="button" onclick="setTheme('doga')">Doğa</button>
-        <button type="button" onclick="setTheme('gunbatimi')">Gün Batımı</button>
+        <button type="button" onclick="setTheme('acik')">Açık</button><button type="button" onclick="setTheme('gece')">Gece</button><button type="button" onclick="setTheme('okyanus')">Okyanus</button><button type="button" onclick="setTheme('doga')">Doğa</button><button type="button" onclick="setTheme('gunbatimi')">Gün Batımı</button>
       </div>
     </section>
     <section class="card">
+      <h2 class="section-heading" id="audienceHeading">Nasıl bir anlatım istersin?</h2>
+      <p class="section-help" id="audienceHelp">Sana uygun cevap için bir profil seç. İstersen Genel seçeneğinde kal.</p>
+      <div class="audience-options" id="audienceOptions" role="group" aria-label="Yanıt profili">
+        <button type="button" class="audience-btn" data-audience="general" aria-pressed="true">🌐 Genel</button>
+        <button type="button" class="audience-btn" data-audience="student" aria-pressed="false">🎓 Öğrenci</button>
+        <button type="button" class="audience-btn" data-audience="engineer" aria-pressed="false">⚙️ Mühendis</button>
+        <button type="button" class="audience-btn" data-audience="teacher" aria-pressed="false">📚 Öğretmen</button>
+        <button type="button" class="audience-btn" data-audience="beginner" aria-pressed="false">🌱 Yeni Başlayan</button>
+        <button type="button" class="audience-btn" data-audience="expert" aria-pressed="false">🧠 Uzman</button>
+        <button type="button" class="audience-btn" data-audience="entrepreneur" aria-pressed="false">🚀 Girişimci</button>
+      </div>
+    </section>
+    <section class="card input-card">
       <label for="problemInput" id="problemLabel"><strong>Sorununu veya merak ettiğin şeyi yaz:</strong></label>
       <textarea id="problemInput" placeholder="Örneğin: Ders çalışmaya başlamakta zorlanıyorum..."></textarea>
       <div class="row">
@@ -73,6 +111,16 @@
 
 const UI_TEXT = {"tr":["Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.","Sorununu veya merak ettiğin şeyi yaz:","Örneğin: Ders çalışmaya başlamakta zorlanıyorum...","Çözüm Üret","Temizle","Sorunu yaz, yapay zekâ sana özel öneriler hazırlasın.","Önce çözmemi istediğin konuyu yaz.","Yapay zekâ yanıtlıyor...","Sorun yapay zekâya gönderiliyor...","Yanıt hazır!","Yapay zekâ yanıtı","Slogan Hazırla","Hazırlanan sloganlar"],"en":["Step-by-step help for everyday problems and questions.","Describe your problem or question:","For example: I find it hard to start studying...","Get a solution","Clear","Write your question and AI will prepare suggestions.","Please write your question first.","AI is responding...","Sending your question to AI...","Answer ready!","AI response","Create slogan","Generated slogans"],"es":["Ayuda paso a paso para problemas y preguntas cotidianas.","Describe tu problema o pregunta:","Por ejemplo: Me cuesta empezar a estudiar...","Obtener solución","Borrar","Escribe tu pregunta y la IA preparará sugerencias.","Primero escribe tu pregunta.","La IA está respondiendo...","Enviando tu pregunta a la IA...","¡Respuesta lista!","Respuesta de IA","Crear eslogan","Esloganes generados"],"fr":["Une aide étape par étape pour les problèmes quotidiens.","Décris ton problème ou ta question :","Exemple : J’ai du mal à commencer à étudier...","Trouver une solution","Effacer","Écris ta question et l’IA préparera des conseils.","Écris d’abord ta question.","L’IA répond...","Envoi de ta question à l’IA...","Réponse prête !","Réponse de l’IA","Créer un slogan","Slogans proposés"],"de":["Schritt-für-Schritt-Hilfe für Alltagsprobleme und Fragen.","Beschreibe dein Problem oder deine Frage:","Zum Beispiel: Ich kann schwer mit dem Lernen anfangen...","Lösung finden","Löschen","Stelle deine Frage. Die KI erstellt Vorschläge.","Bitte gib zuerst deine Frage ein.","KI antwortet...","Deine Frage wird an die KI gesendet...","Antwort bereit!","KI-Antwort","Slogan erstellen","Erstellte Slogans"],"ar":["مساعدة خطوة بخطوة للمشكلات والأسئلة اليومية.","اكتب مشكلتك أو سؤالك:","مثال: أجد صعوبة في بدء الدراسة...","احصل على حل","مسح","اكتب سؤالك وسيقدم الذكاء الاصطناعي اقتراحات.","اكتب سؤالك أولاً.","الذكاء الاصطناعي يجيب...","يتم إرسال سؤالك إلى الذكاء الاصطناعي...","الإجابة جاهزة!","إجابة الذكاء الاصطناعي","أنشئ شعارًا","الشعارات المقترحة"],"ru":["Пошаговая помощь с повседневными проблемами и вопросами.","Опишите проблему или задайте вопрос:","Например: Мне трудно начать заниматься...","Получить решение","Очистить","Напишите вопрос, и ИИ подготовит рекомендации.","Сначала напишите вопрос.","ИИ отвечает...","Отправляем вопрос ИИ...","Ответ готов!","Ответ ИИ","Создать слоган","Готовые слоганы"],"zh":["为日常问题和疑问提供循序渐进的帮助。","请描述你的问题：","例如：我很难开始学习……","获取解决方案","清除","输入问题，人工智能会提供建议。","请先输入问题。","人工智能正在回复……","正在发送问题……","回答已准备好！","人工智能回答","生成标语","生成的标语"],"ja":["日常の問題や疑問を解決するためのステップごとのサポート。","問題や質問を入力してください：","例：勉強を始めるのが苦手です…","解決策を作成","クリア","質問を入力するとAIが提案を作成します。","まず質問を入力してください。","AIが回答しています…","AIに質問を送信しています…","回答ができました！","AIの回答","スローガンを作成","作成したスローガン"],"pt":["Ajuda passo a passo para problemas e dúvidas do dia a dia.","Descreva seu problema ou pergunta:","Por exemplo: Tenho dificuldade para começar a estudar...","Obter solução","Limpar","Escreva sua pergunta e a IA preparará sugestões.","Primeiro escreva sua pergunta.","A IA está respondendo...","Enviando sua pergunta para a IA...","Resposta pronta!","Resposta da IA","Criar slogan","Slogans gerados"]};
 let selectedLanguage = localStorage.getItem("sc-language") || "tr";
+let selectedAudience = localStorage.getItem("sc-audience") || "general";
+const audienceLabels = {general:"Genel",student:"Öğrenci",engineer:"Mühendis",teacher:"Öğretmen",beginner:"Yeni Başlayan",expert:"Uzman",entrepreneur:"Girişimci"};
+document.querySelectorAll(".audience-btn").forEach(button=>{
+  if(button.dataset.audience===selectedAudience) button.setAttribute("aria-pressed","true");
+  button.addEventListener("click",()=>{
+    selectedAudience=button.dataset.audience;
+    localStorage.setItem("sc-audience",selectedAudience);
+    document.querySelectorAll(".audience-btn").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+  });
+});
 if (!UI_TEXT[selectedLanguage]) selectedLanguage = "tr";
 function uiText(i){return UI_TEXT[selectedLanguage][i] || UI_TEXT.tr[i]}
 function applyLanguage(){
@@ -181,7 +229,7 @@ async function cozumGoster(mode="solve"){
     const response=await fetch("/api/solve",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({problem,mode,language:selectedLanguage}),
+      body:JSON.stringify({problem,mode,language:selectedLanguage,audience:selectedAudience}),
       signal:controller.signal
     });
     const payload=await response.json().catch(()=>({}));
