@@ -42,7 +42,7 @@
   <main class="container">
     <section class="card">
       <div class="brand-row"><h1>Sorun Çözücü</h1><span class="assistant-badge">ChatGPT · METAAİ</span></div>
-      <p class="sub">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p>
+      <p class="sub" id="subtitle">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p><label for="languageSelect" id="languageLabel">Dil seçimi</label><select id="languageSelect" style="display:block;width:100%;padding:10px;margin:8px 0 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit"><option value="tr">Türkçe</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="zh">中文</option><option value="ja">日本語</option><option value="pt">Português</option></select>
       <div class="themes" aria-label="Tema seçimi">
         <button type="button" onclick="setTheme('acik')">Açık</button>
         <button type="button" onclick="setTheme('gece')">Gece</button>
@@ -52,11 +52,11 @@
       </div>
     </section>
     <section class="card">
-      <label for="problemInput"><strong>Sorununu veya merak ettiğin şeyi yaz:</strong></label>
+      <label for="problemInput" id="problemLabel"><strong>Sorununu veya merak ettiğin şeyi yaz:</strong></label>
       <textarea id="problemInput" placeholder="Örneğin: Ders çalışmaya başlamakta zorlanıyorum..."></textarea>
       <div class="row">
-        <button class="primary" type="button" onclick="cozumGoster()">Çözüm Üret</button>
-        <button type="button" onclick="temizle()">Temizle</button>
+        <button class="primary" id="solveButton" type="button" onclick="cozumGoster()">Çözüm Üret</button>
+        <button id="clearButton" type="button" onclick="temizle()">Temizle</button>
       </div>
       <p class="ai-status" id="aiStatus" role="status">Sorunu yaz, yapay zekâ sana özel öneriler hazırlasın.</p>
       <div class="examples" id="examplesBox" aria-label="Örnek konular"></div>
@@ -68,6 +68,27 @@
     </section>
   </main>
 <script>
+
+const UI_TEXT = {"tr":["Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.","Sorununu veya merak ettiğin şeyi yaz:","Örneğin: Ders çalışmaya başlamakta zorlanıyorum...","Çözüm Üret","Temizle","Sorunu yaz, yapay zekâ sana özel öneriler hazırlasın.","Önce çözmemi istediğin konuyu yaz.","Yapay zekâ yanıtlıyor...","Sorun yapay zekâya gönderiliyor...","Yanıt hazır!","Yapay zekâ yanıtı"],"en":["Step-by-step help for everyday problems and questions.","Describe your problem or question:","For example: I find it hard to start studying...","Get a solution","Clear","Write your question and AI will prepare suggestions.","Please write your question first.","AI is responding...","Sending your question to AI...","Answer ready!","AI response"],"es":["Ayuda paso a paso para problemas y preguntas cotidianas.","Describe tu problema o pregunta:","Por ejemplo: Me cuesta empezar a estudiar...","Obtener solución","Borrar","Escribe tu pregunta y la IA preparará sugerencias.","Primero escribe tu pregunta.","La IA está respondiendo...","Enviando tu pregunta a la IA...","¡Respuesta lista!","Respuesta de IA"],"fr":["Une aide étape par étape pour les problèmes quotidiens.","Décris ton problème ou ta question :","Exemple : J’ai du mal à commencer à étudier...","Trouver une solution","Effacer","Écris ta question et l’IA préparera des conseils.","Écris d’abord ta question.","L’IA répond...","Envoi de ta question à l’IA...","Réponse prête !","Réponse de l’IA"],"de":["Schritt-für-Schritt-Hilfe für Alltagsprobleme und Fragen.","Beschreibe dein Problem oder deine Frage:","Zum Beispiel: Ich kann schwer mit dem Lernen anfangen...","Lösung finden","Löschen","Stelle deine Frage. Die KI erstellt Vorschläge.","Bitte gib zuerst deine Frage ein.","KI antwortet...","Deine Frage wird an die KI gesendet...","Antwort bereit!","KI-Antwort"],"ar":["مساعدة خطوة بخطوة للمشكلات والأسئلة اليومية.","اكتب مشكلتك أو سؤالك:","مثال: أجد صعوبة في بدء الدراسة...","احصل على حل","مسح","اكتب سؤالك وسيقدم الذكاء الاصطناعي اقتراحات.","اكتب سؤالك أولاً.","الذكاء الاصطناعي يجيب...","يتم إرسال سؤالك إلى الذكاء الاصطناعي...","الإجابة جاهزة!","إجابة الذكاء الاصطناعي"],"ru":["Пошаговая помощь с повседневными проблемами и вопросами.","Опишите проблему или задайте вопрос:","Например: Мне трудно начать заниматься...","Получить решение","Очистить","Напишите вопрос, и ИИ подготовит рекомендации.","Сначала напишите вопрос.","ИИ отвечает...","Отправляем вопрос ИИ...","Ответ готов!","Ответ ИИ"],"zh":["为日常问题和疑问提供循序渐进的帮助。","请描述你的问题：","例如：我很难开始学习……","获取解决方案","清除","输入问题，人工智能会提供建议。","请先输入问题。","人工智能正在回复……","正在发送问题……","回答已准备好！","人工智能回答"],"ja":["日常の問題や疑問を解決するためのステップごとのサポート。","問題や質問を入力してください：","例：勉強を始めるのが苦手です…","解決策を作成","クリア","質問を入力するとAIが提案を作成します。","まず質問を入力してください。","AIが回答しています…","AIに質問を送信しています…","回答ができました！","AIの回答"],"pt":["Ajuda passo a passo para problemas e dúvidas do dia a dia.","Descreva seu problema ou pergunta:","Por exemplo: Tenho dificuldade para começar a estudar...","Obter solução","Limpar","Escreva sua pergunta e a IA preparará sugestões.","Primeiro escreva sua pergunta.","A IA está respondendo...","Enviando sua pergunta para a IA...","Resposta pronta!","Resposta da IA"]};
+let selectedLanguage = localStorage.getItem("sc-language") || "tr";
+if (!UI_TEXT[selectedLanguage]) selectedLanguage = "tr";
+function uiText(i){return UI_TEXT[selectedLanguage][i] || UI_TEXT.tr[i]}
+function applyLanguage(){
+  document.documentElement.lang=selectedLanguage;
+  document.documentElement.dir=selectedLanguage==="ar"?"rtl":"ltr";
+  document.getElementById("subtitle").textContent=uiText(0);
+  document.getElementById("languageLabel").textContent=selectedLanguage==="tr"?"Dil seçimi":"Language";
+  document.getElementById("problemLabel").innerHTML="<strong>"+uiText(1)+"</strong>";
+  document.getElementById("problemInput").placeholder=uiText(2);
+  document.getElementById("solveButton").textContent=uiText(3);
+  document.getElementById("clearButton").textContent=uiText(4);
+  document.getElementById("aiStatus").textContent=uiText(5);
+  document.getElementById("examplesBox").style.direction=document.documentElement.dir;
+}
+document.getElementById("languageSelect").value=selectedLanguage;
+document.getElementById("languageSelect").addEventListener("change",function(e){selectedLanguage=e.target.value;localStorage.setItem("sc-language",selectedLanguage);applyLanguage()});
+applyLanguage();
+
 const ornekler=[
   "Yere çöp atılmasını nasıl azaltabiliriz?","Sınıfta veya evde gürültü çok fazla",
   "Ödeve ve derse başlamakta zorlanıyorum","Arkadaşımla aram bozuldu nasıl konuşmalıyım?",
@@ -142,12 +163,12 @@ function ozelCozumUret(raw){
 async function cozumGoster(){
   const input=document.getElementById("problemInput"),status=document.getElementById("aiStatus");
   const problem=input.value.trim();
-  if(!problem){status.textContent="Önce çözmemi istediğin konuyu yaz.";input.focus();return}
+  if(!problem){status.textContent=uiText(6);input.focus();return}
   if(problem.length>3000){status.textContent="Lütfen sorunu 3000 karakterden kısa yaz.";return}
   const button=document.querySelector('button.primary');
   const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
-  button.disabled=true;button.textContent="Yapay zekâ yanıtlıyor...";
-  status.textContent="Sorun yapay zekâya gönderiliyor, yanıt hazırlanıyor...";
+  button.disabled=true;button.textContent=uiText(7);
+  status.textContent=uiText(8);
   card.style.display="none";
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),55000);
@@ -155,13 +176,13 @@ async function cozumGoster(){
     const response=await fetch("/api/solve",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({problem,mode:"solve"}),
+      body:JSON.stringify({problem,mode:"solve",language:selectedLanguage}),
       signal:controller.signal
     });
     const payload=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(payload.error||"Yapay zekâ şu anda yanıt veremiyor.");
     if(typeof payload.text!=="string"||!payload.text.trim()) throw new Error("Yapay zekâ boş yanıt verdi. Tekrar deneyebilirsin.");
-    document.getElementById("resultTitle").textContent="Yapay zekâ yanıtı";
+    document.getElementById("resultTitle").textContent=uiText(10);
     stepsEl.replaceChildren();
     const answer=document.createElement("div");
     answer.style.whiteSpace="pre-wrap";
@@ -170,12 +191,12 @@ async function cozumGoster(){
     stepsEl.appendChild(answer);
     document.getElementById("resultTip").textContent="";
     card.style.display="block";
-    status.textContent="Yanıt hazır! ("+(payload.provider==="meteai"?"MeteAI":"Yapay zekâ")+")";
+    status.textContent=uiText(9)+" ("+(payload.provider==="meteai"?"MeteAI":"AI")+")";
   }catch(error){
     status.textContent=error.name==="AbortError"?"Yanıt çok uzun sürdü. Daha kısa bir soruyla tekrar dene.":error.message;
   }finally{
     clearTimeout(timeout);
-    button.disabled=false;button.textContent="Çözüm Üret";
+    button.disabled=false;button.textContent=uiText(3);
   }
 }
 document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
