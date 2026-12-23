@@ -233,6 +233,7 @@ function applyLanguage(){
   document.documentElement.lang=selectedLanguage;
   document.documentElement.dir=selectedLanguage==="ar"?"rtl":"ltr";
   document.title=t.title;
+  document.querySelector(".hero h1").textContent=t.title;
   document.querySelector('meta[name="description"]').content=t.subtitle;
   document.getElementById("subtitle").textContent=t.subtitle;
   document.getElementById("languageLabel").textContent=t.language;
@@ -250,6 +251,7 @@ function applyLanguage(){
   document.querySelectorAll(".audience-btn").forEach((button,i)=>{button.textContent=["🌐 ","🎓 ","⚙️ ","📚 ","🌱 ","🧠 ","🚀 "][i]+t.roles[i]});
   document.querySelector('footer[aria-label="Yapımcılar"] strong').textContent=t.makers;
   document.getElementById("examplesBox").style.direction=document.documentElement.dir;
+  document.getElementById("examplesBox").hidden=selectedLanguage!=="tr";
   document.getElementById("audienceHelp").textContent=t.audienceHelp;
   renderAudienceExamples();
 }
