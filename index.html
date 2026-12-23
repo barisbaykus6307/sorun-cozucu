@@ -148,12 +148,43 @@ const UI_TEXT = {"tr":["Günlük sorunlar, fikirler ve merak ettiklerin için ad
 let selectedLanguage = localStorage.getItem("sc-language") || "tr";
 let selectedAudience = localStorage.getItem("sc-audience") || "general";
 const audienceLabels = {general:"Genel",student:"Öğrenci",engineer:"Mühendis",teacher:"Öğretmen",beginner:"Yeni Başlayan",expert:"Uzman",entrepreneur:"Girişimci"};
+const audienceDescriptions = {
+  general:"Genel anlatım: dengeli, anlaşılır ve pratik.",
+  student:"Öğrenci anlatımı: öğretici, sade ve örnekli.",
+  engineer:"Mühendis anlatımı: teknik ayrıntılı, yöntem ve gerekçe odaklı.",
+  teacher:"Öğretmen anlatımı: açıklayıcı, öğretim ve etkinlik odaklı.",
+  beginner:"Yeni başlayan anlatımı: temelden, adım adım.",
+  expert:"Uzman anlatımı: ileri düzey, kısa ve teknik.",
+  entrepreneur:"Girişimci anlatımı: plan, fırsat, risk ve uygulanabilir adımlar."
+};
+const audienceExamples = {
+  general:["Günlük hayatta su tasarrufunu nasıl artırabiliriz?","Telefonumun şarjı neden çabuk bitiyor?","Zamanımı daha iyi nasıl planlayabilirim?","Bir okul etkinliği için yaratıcı fikir öner."],
+  student:["Kesirleri basit örneklerle anlatır mısın?","Sınava hazırlanmak için haftalık çalışma planı oluştur.","Fotosentez konusunu örneklerle açıkla.","Matematikte denklem çözmeyi adım adım öğret."],
+  engineer:["Bir web uygulamasının ölçeklenebilir mimarisi nasıl tasarlanır?","Güneş paneli sisteminde verim kayıpları nasıl analiz edilir?","Bir API için hata yönetimi ve yeniden deneme stratejisi tasarla.","İki teknik çözümü performans ve maliyet açısından karşılaştır."],
+  teacher:["Kesirler konusunu sınıfta öğretmek için etkinlik tasarla.","Öğrencilerin derse katılımını artıracak yöntemler öner.","Fotosentez için kısa bir ders planı hazırla.","Bir konuyu ölçmek için örnek değerlendirme soruları yaz."],
+  beginner:["Programlamaya sıfırdan nasıl başlamalıyım?","Bilgisayarın RAM belleği ne işe yarar?","İnternet nasıl çalışır, basitçe anlat.","İngilizce öğrenmeye başlamak için plan yap."],
+  expert:["Makine öğrenmesinde aşırı öğrenme ve düzenlileştirmeyi karşılaştır.","Dağıtık sistemlerde tutarlılık ödünleşimlerini açıkla.","Bir veri kümesinde yanlılık ve varyans nasıl değerlendirilir?","Mikroservis mimarisinde gözlemlenebilirlik stratejisi öner."],
+  entrepreneur:["Küçük bir işletme için iş modeli taslağı hazırla.","Yeni bir ürün fikrini doğrulamak için pazar araştırması planla.","Sınırlı bütçeyle müşteri kazanma stratejileri öner.","Bir girişimin ilk 90 günlük yol haritasını oluştur."]
+};
+function renderAudienceExamples(){
+  const box=document.getElementById("examplesBox");
+  box.replaceChildren();
+  const examples=audienceExamples[selectedAudience]||audienceExamples.general;
+  examples.forEach(txt=>{
+    const btn=document.createElement("button");
+    btn.type="button";btn.textContent=txt;
+    btn.addEventListener("click",()=>{document.getElementById("problemInput").value=txt;cozumGoster()});
+    box.appendChild(btn);
+  });
+  document.getElementById("audienceHelp").textContent=audienceDescriptions[selectedAudience]||audienceDescriptions.general;
+}
 document.querySelectorAll(".audience-btn").forEach(button=>{
-  if(button.dataset.audience===selectedAudience) button.setAttribute("aria-pressed","true");
+  button.setAttribute("aria-pressed",String(button.dataset.audience===selectedAudience));
   button.addEventListener("click",()=>{
     selectedAudience=button.dataset.audience;
     localStorage.setItem("sc-audience",selectedAudience);
     document.querySelectorAll(".audience-btn").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+    renderAudienceExamples();
   });
 });
 if (!UI_TEXT[selectedLanguage]) selectedLanguage = "tr";
@@ -170,21 +201,13 @@ function applyLanguage(){
   document.getElementById("sloganButton").textContent=uiText(11);
   document.getElementById("aiStatus").textContent=uiText(5);
   document.getElementById("examplesBox").style.direction=document.documentElement.dir;
+  renderAudienceExamples();
 }
 document.getElementById("languageSelect").value=selectedLanguage;
 document.getElementById("languageSelect").addEventListener("change",function(e){selectedLanguage=e.target.value;localStorage.setItem("sc-language",selectedLanguage);applyLanguage()});
 applyLanguage();
 
-const ornekler=[
-  "Yere çöp atılmasını nasıl azaltabiliriz?","Sınıfta veya evde gürültü çok fazla",
-  "Ödeve ve derse başlamakta zorlanıyorum","Arkadaşımla aram bozuldu nasıl konuşmalıyım?",
-  "Telefonum yavaşladı ve şarjı çabuk bitiyor",
-  "Su ve elektrik israfını nasıl önleriz?","Sıra beklerken sabırsızlanıyorum",
-  "Eşyamı kaybettim nasıl bulabilirim?","İnternet bağlantısı kopuyor veya yavaş",
-  "Zamanım yetmiyor plan yapamıyorum","Yeni bir ortama alışmakta zorlanıyorum"
-];
-const examplesBox=document.getElementById("examplesBox");
-ornekler.forEach(txt=>{const btn=document.createElement("button");btn.type="button";btn.textContent=txt;btn.onclick=()=>{document.getElementById("problemInput").value=txt;cozumGoster()};examplesBox.appendChild(btn)});
+renderAudienceExamples();
 function setTheme(theme){
   const allowed=["acik","gece","okyanus","doga","gunbatimi","lavanta","gul","aurora","grafit","uzay"];
   if(!allowed.includes(theme)) theme="acik";
