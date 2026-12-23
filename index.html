@@ -35,14 +35,32 @@
     .tip{background:var(--chip-bg);padding:12px;border-radius:10px;color:var(--muted);font-size:.92rem}
     .examples button{text-align:left}
     .ai-status{margin-top:10px;color:var(--muted);font-size:.92rem}
-    @media(max-width:520px){body{padding:12px}.card{padding:16px}.row button{flex:1}}
+    .action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+    .action-grid button{min-height:46px;font-weight:650}
+    .answer-text{white-space:pre-wrap;line-height:1.65}
+    .slogan-list{display:grid;gap:10px;padding-left:24px}
+    .slogan-list li{padding:10px;background:var(--chip-bg);border-radius:10px;font-weight:650}
+    .creative-sheet{--sheet-ink:#10243a;--sheet-paper:#fff7e8;position:relative;overflow:hidden;min-height:390px;padding:30px 24px;border-radius:16px;color:var(--sheet-ink);background:linear-gradient(145deg,var(--sheet-paper),#f5d9a8);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:16px}
+    .creative-sheet:before{content:"";position:absolute;inset:12px;border:2px solid currentColor;border-radius:10px;opacity:.22;pointer-events:none}
+    .creative-kicker{font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .creative-sheet h3{font-size:clamp(2rem,7vw,3.4rem);line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
+    .creative-subtitle{font-size:1.1rem;font-weight:700;margin:0}
+    .creative-body{font-size:1rem;line-height:1.6;white-space:pre-wrap;margin:0}
+    .creative-cta{align-self:center;padding:11px 18px;border-radius:999px;background:#10243a;color:white;font-weight:800}
+    .creative-footer{font-size:.82rem;font-weight:650}
+    .poster-art{background:radial-gradient(circle at top right,#ffcf70 0,transparent 38%),linear-gradient(145deg,#fff3d6,#ffb36b)}
+    .afis-art{--sheet-ink:#fff;background:radial-gradient(circle at 15% 10%,#38bdf8 0,transparent 32%),linear-gradient(145deg,#172554,#312e81 60%,#6d28d9)}
+    .afis-art:before{border-color:#fff}
+    .afis-art .creative-cta{background:#facc15;color:#172554}
+    .print-button{margin-top:12px}
+    @media print{body{background:#fff;padding:0}.container>section:not(#resultCard){display:none!important}#resultCard{display:block!important;border:0;box-shadow:none;margin:0}.creative-sheet{min-height:95vh;break-inside:avoid}.print-button{display:none!important}}
+    @media(max-width:520px){body{padding:12px}.card{padding:16px}.action-grid{grid-template-columns:1fr 1fr}.creative-sheet{min-height:340px;padding:24px 18px}}
   </style>
 </head>
 <body data-theme="acik">
   <main class="container">
     <section class="card">
-      <div class="brand-row"><h1>Sorun Çözücü</h1><span class="assistant-badge">ChatGPT</span></div>
-      <p class="ai-note">Not: Yanıt motoru şu anda Qwen altyapısını kullanır.</p>
+      <div class="brand-row"><h1>Sorun Çözücü</h1><span class="assistant-badge">Gemini destekli</span></div><p class="ai-note">Gemini yapay zekâ bağlantısı</p>
       <p class="sub">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p>
       <div class="themes" aria-label="Tema seçimi">
         <button type="button" onclick="setTheme('acik')">Açık</button>
@@ -55,115 +73,33 @@
     <section class="card">
       <label for="problemInput"><strong>Sorununu veya merak ettiğin şeyi yaz:</strong></label>
       <textarea id="problemInput" placeholder="Örneğin: Ders çalışmaya başlamakta zorlanıyorum..."></textarea>
-      <div class="row">
-        <button class="primary" type="button" onclick="cozumGoster()">Çözüm Üret</button>
+      <div class="action-grid">
+        <button class="primary" type="button" onclick="runAI('solve')">Çözüm üret</button>
+        <button type="button" onclick="runAI('slogan')">Slogan hazırla</button>
+        <button type="button" onclick="runAI('poster')">Poster tasarla</button>
+        <button type="button" onclick="runAI('afis')">Afiş hazırla</button>
         <button type="button" onclick="temizle()">Temizle</button>
       </div>
-      <p class="ai-status" id="aiStatus" role="status">Sorunu yaz, yapay zekâ sana özel öneriler hazırlasın.</p>
+      <p class="ai-status" id="aiStatus" role="status">Konunu yaz ve yapmak istediğin işlemin tuşuna bas.</p>
       <div class="examples" id="examplesBox" aria-label="Örnek konular"></div>
     </section>
     <section class="card" id="resultCard" style="display:none" aria-live="polite">
       <h2 id="resultTitle" style="margin-top:0"></h2>
-      <div id="resultSteps"></div>
-      <div class="tip" id="resultTip"></div>
+      <div id="resultContent"></div>
     </section>
   </main>
-<script>
-const ornekler=[
-  "Yere çöp atılmasını nasıl azaltabiliriz?","Sınıfta veya evde gürültü çok fazla",
-  "Ödeve ve derse başlamakta zorlanıyorum","Arkadaşımla aram bozuldu nasıl konuşmalıyım?",
-  "Telefonum yavaşladı ve şarjı çabuk bitiyor",
-  "Su ve elektrik israfını nasıl önleriz?","Sıra beklerken sabırsızlanıyorum",
-  "Eşyamı kaybettim nasıl bulabilirim?","İnternet bağlantısı kopuyor veya yavaş",
-  "Zamanım yetmiyor plan yapamıyorum","Yeni bir ortama alışmakta zorlanıyorum"
-];
+ <script>
+const ornekler=["Okulumuzda kitap okuma alışkanlığını artırmak istiyoruz","Çevre temizliği için etkileyici bir kampanya","Okul bahar şenliği için afiş","Su tasarrufu hakkında kısa ve akılda kalıcı slogan","Ders çalışmayı kolaylaştıracak öneriler","Sınıfımız için dayanışma posteri"];
 const examplesBox=document.getElementById("examplesBox");
-ornekler.forEach(txt=>{const btn=document.createElement("button");btn.type="button";btn.textContent=txt;btn.onclick=()=>{document.getElementById("problemInput").value=txt;cozumGoster()};examplesBox.appendChild(btn)});
+ornekler.forEach(txt=>{const btn=document.createElement("button");btn.type="button";btn.textContent=txt;btn.onclick=()=>{document.getElementById("problemInput").value=txt};examplesBox.appendChild(btn)});
 function setTheme(theme){document.body.setAttribute("data-theme",theme)}
-function temizle(){document.getElementById("problemInput").value="";document.getElementById("resultCard").style.display="none";document.getElementById("problemInput").focus()}
-async function linkKopyala(){
-  const val=document.getElementById("siteUrlInput").value.trim(),status=document.getElementById("copyStatus");
-  if(!val){status.textContent="Lütfen bir bağlantı gir.";return}
-  try{await navigator.clipboard.writeText(val);status.textContent="Bağlantı kopyalandı: "+val}
-  catch(error){status.textContent="Otomatik kopyalama kullanılamıyor. Bağlantıyı seçip kopyalayabilirsin."}
-}
-function ozetMetin(value,maxLen=65){const clean=value.trim().replace(/\s+/g," ");return clean.length>maxLen?clean.slice(0,maxLen)+"...":clean}
-function ozelCozumUret(raw){
-  const text=raw.trim(),lower=text.toLocaleLowerCase("tr"),kisa=ozetMetin(text);
-  const has=(...words)=>words.some(word=>lower.includes(word));
-  const make=(title,steps,tip)=>{
-    // Sorunun yazılışına göre farklı bir ek öneri seç.
-    let hash=2166136261;
-    for(let i=0;i<lower.length;i++){hash^=lower.charCodeAt(i);hash=Math.imul(hash,16777619)}
-    const variants=[
-      ["Küçük bir deneme yap",`"${ozetMetin(text,42)}" konusuyla ilgili en kolay adımı seç ve sonucunu gözlemle.`],
-      ["İki seçeneği karşılaştır","Aklına gelen iki çözümü yaz; hangisinin daha kolay ve güvenli olduğunu karşılaştır."],
-      ["Birinden görüş al","Durumu güvendiğin birine anlat ve onun fark ettiği farklı bir çözümü de değerlendir."],
-      ["Kontrol listesi hazırla","Bu sorunu çözmek için gerekenleri sırala ve tamamladıklarını tek tek işaretle."]
-    ];
-    const chosen=variants[(hash>>>0)%variants.length];
-    const uniqueSteps=[...steps.map((s,i)=>({title:`${i+1}. ${s[0]}`,desc:s[1]})),{title:`${steps.length+1}. ${chosen[0]}`,desc:chosen[1]}];
-    const endings=["İlk denemeden sonra neyin işe yaradığını kontrol et.","Küçük adımlarla ilerle ve işe yaramayan yöntemi değiştirmekten çekinme.","Koşullarına en uygun seçeneği tercih et; gerekirse destek iste.","Sonucu gözlemleyip bir sonraki adımı ona göre belirle."];
-    return {title:`"${kisa}" için ${title}`,steps:uniqueSteps,tip:tip+" "+endings[(hash>>>0)%endings.length]};
-  };
-  if(/^\d+$/.test(text.replace(/\s/g,""))&&text.replace(/\s/g,"").length>=7){
-    const n=text.replace(/\s/g,"");
-    return make("sayıyı anlama planı",[["Basamak sayısını bul",`Bu sayı ${n.length} basamaklı. Önce sağdan başlayarak üçlü gruplara ayır.`],["Grupları sırayla oku","Her grubu ayrı değerlendir; binler, milyonlar gibi basamak adlarını kontrol et."],["İşlemi netleştir","Bu sayıyla toplama, okuma, yazma veya karşılaştırma mı yapmak istediğini belirle."]],"Sayıyla yapmak istediğin işlemi de yazarsan daha net yardımcı olabilirim.");
-  }
-  if(has("su israf","elektrik israf","enerji tasarruf","musluk","ışık açık","su tasarruf"))
-    return make("su ve enerji tasarrufu önerileri",[["Tüketimi gözlemle","Bir gün boyunca gereksiz açık kalan muslukları ve ışıkları fark edip not et."],["Kolay bir alışkanlık seç","Diş fırçalarken musluğu kapat; odadan çıkarken ışığı söndür."],["Evdekilerle ortak hedef koy","Bir hafta boyunca tasarruf alışkanlıklarını birlikte takip edin."]],"En kolay değişiklikten başlamak, alışkanlığı sürdürmeyi kolaylaştırır.");
-  if(has("çöp","çevre","geri dönüşüm","plastik","kirlet"))
-    return make("çevreyi koruma önerileri",[["Atıkları ayır","Kâğıt, plastik, cam ve diğer atıkları bulunduğun yerdeki kurallara göre ayır."],["Tek kullanımlıkları azalt","Uygunsa tekrar kullanılabilir matara veya çanta tercih et."],["Çevrene örnek ol","Arkadaşlarına emir vermek yerine kendi yaptığın küçük değişiklikleri paylaş."]],"Bir okul veya mahalle etkinliği düşünüyorsan bunu bir yetişkinle birlikte planla.");
-  if(has("gürültü","ses çok","bağır","sessiz"))
-    return make("gürültüyü azaltma önerileri",[["Zamanı ve kaynağı fark et","Sesin hangi saatlerde ve nereden geldiğini belirle."],["Nazikçe rica et","Uygun bir anda, sesin seni nasıl etkilediğini sakin biçimde anlat."],["Alternatif alan bul","Ders veya dinlenme için mümkünse daha sakin bir yer seç."]],"Sorun devam ediyorsa öğretmeninden veya güvendiğin bir yetişkinden destek iste.");
-  if(has("ödev","ders","sınav","çalışamıyorum","çalışmaya"))
-    return make("ders çalışma planı",[["Tek bir hedef belirle","Örneğin yalnızca bir sayfa okumak veya iki soru çözmek gibi küçük bir hedef seç."],["Nasıl çalışacağını seç","Konuyu oku, kitabı kapatıp kendi cümlelerinle anlat ve hatırladıklarını kontrol et."],["Eksiklerini işaretle","Yapamadığın soruları ayırıp öğretmenine sormak üzere not al."]],"Uzun süre aralıksız çalışmak yerine kısa çalışma araları kullan.");
-  if(has("arkadaş","küs","tartış","kavga","aramız bozul"))
-    return make("arkadaşınla iletişim kurma önerileri",[["Ne söylemek istediğini düşün","Seni rahatsız eden olayı ve nasıl hissettiğini netleştir."],["Suçlamadan konuş","'Sen hep...' yerine 'Bu olduğunda kendimi ... hissettim' diye anlat."],["Onu da dinle","Sözünü kesmeden onun bakış açısını dinle; hemen anlaşmak zorunda değilsiniz."]],"Konuşmak güvenli veya rahat gelmiyorsa güvendiğin bir yetişkinden arabuluculuk iste.");
-  if(has("telefon","şarj","batarya","uygulama","internet","wifi","wi-fi","modem"))
-    return make("teknoloji sorununu kontrol etme önerileri",[["Sorunun nerede olduğunu ayır","Yalnızca bir uygulamada mı, tüm telefonda mı veya tüm cihazlarda mı yaşandığını kontrol et."],["Basit kontrolleri yap","Cihazı yeniden başlat ve internet bağlantısını başka bir uygulamada dene."],["Güncellemeleri kontrol et","Uygulama ve sistem güncellemelerine bak; önemli dosyalarını silme."]],"Hata mesajını veya cihaz modelini yazarsan sonraki adımı daha isabetli seçebiliriz.");
-  if(has("kaybettim","bulamıyorum","kayıp","nerede bıraktım","eşyam"))
-    return make("kayıp eşyayı bulma planı",[["Son kullandığın anı hatırla","Eşyayı en son nerede ve ne yaparken kullandığını düşün."],["Rotanı geriye doğru kontrol et","Gittiğin yerleri sırayla gözden geçir; çanta ve ceplerine de bak."],["Birinden yardım iste","Okulda veya ortak alanda kaybolduysa danışmaya ya da ilgili görevliye sor."]],"Aramayı rastgele sürdürmek yerine kontrol ettiğin yerleri not al.");
-  if(has("zamanım yet","plan yap","geç kal","yetişemiyorum","çok işim"))
-    return make("zamanı düzenleme planı",[["Yapılacakları yaz","Aklındaki işleri tek bir listeye dök."],["Öncelik sırası oluştur","Önce son tarihi yakın ve önemli olan işi seç."],["Gerçekçi süre ayır","Her iş için tahmini süre belirle ve aralara küçük boşluklar koy."]],"Listeye aynı anda çok fazla iş ekleme; tamamladıklarını işaretle.");
-  if(has("sabırsız","sıra bek","beklemek"))
-    return make("beklerken sakin kalma önerileri",[["Bekleme süresini fark et","Sıranın ne kadar ilerlediğine bak ve mümkünse tahmini süreyi öğren."],["Dikkatini başka yere ver","Çevrendeki nesneleri saymak veya kısa bir okuma yapmak yardımcı olabilir."],["Sıranı koruyarak bekle","Öne geçmeye çalışmadan, gerektiğinde görevliye ne kadar süreceğini sor."]],"Beklemek zor geliyorsa kendine küçük ve sakin bir uğraş seç.");
-  if(has("yeni ortama","alışmak","utangaç","çekiniyorum","kimseyi tanımıyorum"))
-    return make("yeni ortama alışma önerileri",[["Küçük bir hedef seç","İlk gün yalnızca bir kişiye selam vermek gibi kolay bir hedef koy."],["Ortak konu bul","Ders, etkinlik veya sevdiğiniz bir konu hakkında kısa bir soru sor."],["Kendine zaman tanı","Hemen herkesle yakın olmak zorunda değilsin; tanışıklık zamanla gelişir."]],"Yeni bir ortama alışmak herkeste farklı hızda gerçekleşebilir.");
-  if(has("stres","kaygı","endişe","gergin","heyecanlı"))
-    return make("stresi yönetme önerileri",[["Seni zorlayan şeyi adlandır","Aklını meşgul eden konuyu bir cümleyle yaz."],["Kontrol edebildiğin kısmı seç","Şu anda atabileceğin küçük ve güvenli bir adımı belirle."],["Destek al","Güvendiğin biriyle konuş; tek başına çözmek zorunda değilsin."]],"Bu duygu günlük hayatını çok zorluyorsa güvendiğin bir yetişkinle paylaş.");
-  if(has("uyuyam","uyku","uyuyamıyorum","gece"))
-    return make("uyku düzenini destekleme önerileri",[["Düzenli saat belirle","Mümkün olduğunca benzer saatlerde yatıp kalkmayı dene."],["Sakin bir rutin oluştur","Yatmadan önce ekranı bırakıp kitap okumak gibi sakin bir etkinlik seç."],["Ortamı rahatlat","Odanın sessiz, karanlık ve uygun sıcaklıkta olmasına dikkat et."]],"Uyku sorunu sık sürüyorsa bir ebeveyninle veya sağlık uzmanıyla konuş.");
-  if(has("temizlik","dağınık","toparlayam"))
-    return make("düzen kurma önerileri",[["Tek bir alan seç","Tüm odayı değil, yalnızca masa veya çanta gibi küçük bir alanı seç."],["Eşyaları gruplandır","Kullanılanları, kaldırılacakları ve artık gerekmeyenleri ayır."],["Kısa bakım rutini koy","Her gün birkaç dakika ayırarak düzeni koru."]],"Küçük bir alanı bitirmek, büyük bir işe başlamaktan daha kolay olabilir.");
-  if(has("matematik","denklem","kesir","çarpma","bölme","toplama","çıkarma"))
-    return make("matematik sorusunu çözme planı",[["Verilenleri belirle","Soruda verilen sayıları ve istenen sonucu ayrı ayrı yaz."],["İşlemi seç","Toplama, çıkarma, çarpma, bölme veya denklem adımlarından hangisinin gerektiğini düşün."],["Sonucu kontrol et","Bulduğun sonucu soruda yerine koyarak veya ters işlemle kontrol et."]],"Sorunun tamamını yazarsan işlemleri adım adım birlikte açıklayabilirim.");
-  return make("sorunu netleştirme ve çözüm planı",[["Asıl güçlüğü belirle","Bu durumda seni en çok zorlayan kısmı tek cümleyle tarif et."],["İki olası çözüm yaz","Aklına gelen iki farklı yolu yaz; her birinin kolay ve zor yanlarını düşün."],["En küçük güvenli adımı dene","Bugün uygulayabileceğin, geri dönüşü kolay bir adımla başla."]],"Daha nokta atışı öneri verebilmem için ne olduğunu, ne zamandır sürdüğünü ve nasıl bir sonuç istediğini biraz daha anlatabilirsin.");
-}
-function cozumGoster(){
-  const input=document.getElementById("problemInput"),status=document.getElementById("aiStatus");
-  const problem=input.value.trim();
-  if(!problem){status.textContent="Önce çözmemi istediğin konuyu yaz.";input.focus();return}
-  if(problem.length>3000){status.textContent="Lütfen sorunu 3000 karakterden kısa yaz.";return}
-  const button=document.querySelector('button.primary');
-  button.disabled=true;button.textContent="Hazırlanıyor...";
-  try{
-    const result=ozelCozumUret(problem);
-    const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
-    document.getElementById("resultTitle").textContent=result.title;
-    stepsEl.replaceChildren();
-    result.steps.forEach(step=>{
-      const item=document.createElement("div");item.className="step";
-      const title=document.createElement("div");title.className="step-title";title.textContent=step.title;
-      const desc=document.createElement("div");desc.textContent=step.desc;
-      item.append(title,desc);stepsEl.appendChild(item);
-    });
-    document.getElementById("resultTip").textContent=result.tip;
-    card.style.display="block";
-    status.textContent="Yanıt hazır! Başka bir soru sorabilirsin.";
-  }finally{button.disabled=false;button.textContent="Çözüm Üret"}
-}
-document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
+function temizle(){document.getElementById("problemInput").value="";document.getElementById("resultCard").style.display="none";document.getElementById("aiStatus").textContent="Yeni bir konu yazabilirsin.";document.getElementById("problemInput").focus()}
+function showText(text){const p=document.createElement("div");p.className="answer-text";p.textContent=text;document.getElementById("resultContent").replaceChildren(p)}
+function parseJsonText(text){const cleaned=text.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"");const first=cleaned.indexOf("{"),last=cleaned.lastIndexOf("}");if(first<0||last<first)throw new Error("Tasarım verisi okunamadı. Yeniden deneyebilirsin.");return JSON.parse(cleaned.slice(first,last+1))}
+function showSlogans(text){let items=text.split("\n").map(s=>s.replace(/^\s*(?:[-*•]|\d+[.)-])\s*/,"").trim()).filter(Boolean);if(items.length<2)items=text.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean);const list=document.createElement("ol");list.className="slogan-list";items.slice(0,8).forEach(line=>{const li=document.createElement("li");li.textContent=line;list.appendChild(li)});document.getElementById("resultContent").replaceChildren(list)}
+function showCreative(data,mode){const box=document.getElementById("resultContent"),sheet=document.createElement("article");sheet.className="creative-sheet "+(mode==="poster"?"poster-art":"afis-art");const add=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||"";sheet.appendChild(el)};add("div","creative-kicker",data.kicker||(mode==="poster"?"ÖZEL TASARIM":"DUYURU"));add("h3","",data.title||"Birlikte başarabiliriz!");add("p","creative-subtitle",data.subtitle||"Güzel bir fikir, güçlü bir başlangıçtır.");add("p","creative-body",data.body||"");if(data.date||data.place)add("p","creative-footer",[data.date,data.place].filter(Boolean).join(" • "));add("div","creative-cta",data.callToAction||"Sen de katıl!");if(data.footer)add("p","creative-footer",data.footer);const print=document.createElement("button");print.type="button";print.className="print-button";print.textContent="Tasarıma yazdır";print.onclick=()=>window.print();box.replaceChildren(sheet,print)}
+async function runAI(mode){const input=document.getElementById("problemInput"),status=document.getElementById("aiStatus"),problem=input.value.trim();if(!problem){status.textContent="Önce konunu yaz.";input.focus();return}if(problem.length>3000){status.textContent="Lütfen 3000 karakterden kısa yaz.";return}const buttons=[...document.querySelectorAll(".action-grid button")];buttons.forEach(b=>b.disabled=true);const labels={solve:"Çözüm hazırlanıyor...",slogan:"Sloganlar hazırlanıyor...",poster:"Poster tasarlanıyor...",afis:"Afiş hazırlanıyor..."};status.textContent=labels[mode]||"Hazırlanıyor...";document.getElementById("resultCard").style.display="none";try{const response=await fetch("/api/solve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({problem,mode})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Gemini bağlantısı şu anda yanıt vermiyor.");const titleMap={solve:"Gemini'nin çözüm önerisi",slogan:"Slogan önerileri",poster:"Poster tasarımın",afis:"Afiş tasarımın"};document.getElementById("resultTitle").textContent=titleMap[mode];if(mode==="solve")showText(data.text||"Yanıt oluşturulamadı.");else if(mode==="slogan")showSlogans(data.text||"");else showCreative(parseJsonText(data.text||""),mode);document.getElementById("resultCard").style.display="block";status.textContent="Hazır! Başka bir işlem için konu yazıp ilgili tuşa basabilirsin."}catch(error){status.textContent=error.message}finally{buttons.forEach(b=>b.disabled=false)}}
+document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")runAI("solve")});
 </script>
 </body>
 </html>
