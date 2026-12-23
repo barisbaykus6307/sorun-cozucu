@@ -222,35 +222,56 @@ renderAudienceExamples();
 
 function renderThemeDecor(theme){
   const decor=document.getElementById("themeDecor");
-  const sets={
-    acik:{items:["✦","✧","✦","·","✧","✦"],sizes:[15,20,12,24,17,13]},
-    gece:{items:["☾","✦","✧","★","✦","✧"],sizes:[30,17,22,15,19,13]},
-    okyanus:{items:["◦","◯","○","◦","◯","○","〰"],sizes:[18,30,12,24,36,15,28]},
-    doga:{items:["🍃","🌿","🍀","🍃","🌱","🍃"],sizes:[24,28,20,18,22,26]},
-    gunbatimi:{items:["☀","☁","☁","✦","☀"],sizes:[42,35,27,16,22]},
-    lavanta:{items:["✿","❀","✧","✿","❀","✧"],sizes:[24,20,17,28,18,14]},
-    gul:{items:["🌸","❀","🌺","✿","🌸","❀"],sizes:[23,20,26,18,22,17]},
-    aurora:{items:["●","●","✧","●","✦"],sizes:[95,125,17,80,15]},
-    grafit:{items:["◇","◆","▪","◇","·","◆"],sizes:[24,17,13,30,20,15]},
-    uzay:{items:Array.from({length:65},(_,i)=>["✦","★","✧","⋆","✶","·","✷","✹"][i%8]),sizes:Array.from({length:65},(_,i)=>9+(i*7)%22)}
+  const motifs={
+    acik:["✦","✧","❋","✺","·","✴"],
+    gece:["☾","✦","✧","★","⋆","☽"],
+    okyanus:["◦","◯","○","〰","🫧"],
+    doga:["🍃","🌿","🍀","🌱","🍂"],
+    gunbatimi:["☀","☁","✦","🌤","☼"],
+    lavanta:["✿","❀","✧","💜","❁"],
+    gul:["🌸","❀","🌺","✿","🌷"],
+    aurora:["●","●","✧","●","✦"],
+    grafit:["◇","◆","▪","▫","·","◈"],
+    uzay:["✦","★","✧","⋆","✶","·","✷","✹","🪐"]
   };
-  const config=sets[theme]||sets.acik;
+  const symbols=motifs[theme]||motifs.acik;
+  const count=theme==="uzay"?75:theme==="aurora"?24:48;
   decor.replaceChildren();
-  config.items.forEach((symbol,index)=>{
+  for(let index=0;index<count;index++){
     const item=document.createElement("span");
-    item.className="decor "+(theme==="uzay"||theme==="gece"?"star twinkle":theme==="okyanus"?"bubble":theme==="aurora"?"glow":"");
+    const symbol=symbols[index%symbols.length];
+    item.className="decor";
+    if(theme==="uzay"||theme==="gece") item.classList.add("star","twinkle");
+    if(theme==="okyanus") item.classList.add("bubble");
+    if(theme==="aurora") item.classList.add("glow");
     item.textContent=symbol;
-    item.style.left=((index*37+11)%96)+"%";
-    item.style.top=((index*53+7)%91)+"%";
-    item.style.fontSize=(config.sizes[index]||18)+"px";
-    item.style.setProperty("--duration",(6+(index%5)*1.7)+"s");
-    item.style.setProperty("--delay",(-index*.8)+"s");
-    if(theme==="aurora") item.style.background=["#34d399","#22d3ee","#a78bfa","#2dd4bf","#60a5fa"][index%5];
-    if(theme==="okyanus"){item.style.width=(12+(index%4)*9)+"px";item.style.height=item.style.width}
+    const x=(index*37+11)%97;
+    const y=(index*53+7)%93;
+    item.style.left=x+"%";
+    item.style.top=y+"%";
+    item.style.fontSize=(theme==="aurora"?12+(index%4)*8:10+(index*7)%24)+"px";
+    item.style.setProperty("--duration",(5+(index%7)*1.35)+"s");
+    item.style.setProperty("--delay",(-index*.55)+"s");
+    if(theme==="aurora"){
+      item.textContent="";
+      item.style.width=(75+(index%4)*35)+"px";
+      item.style.height=(75+(index%3)*30)+"px";
+      item.style.background=["#34d399","#22d3ee","#a78bfa","#2dd4bf","#60a5fa"][index%5];
+      item.style.opacity=".16";
+    }
+    if(theme==="okyanus"){
+      item.textContent="";
+      item.style.width=(10+(index%5)*8)+"px";
+      item.style.height=item.style.width;
+      item.style.animationDuration=(7+(index%6)*1.4)+"s";
+    }
+    if(theme==="uzay"&&index%13===0){
+      item.style.fontSize=(28+(index%3)*10)+"px";
+      item.style.color="#d8b4fe";
+    }
     decor.appendChild(item);
-  });
+  }
 }
-
 function setTheme(theme){
   const allowed=["acik","gece","okyanus","doga","gunbatimi","lavanta","gul","aurora","grafit","uzay"];
   if(!allowed.includes(theme)) theme="acik";
