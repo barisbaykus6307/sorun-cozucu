@@ -75,6 +75,24 @@
     .row .primary{box-shadow:0 6px 16px rgba(37,99,235,.2)}
     .assistant-badge{display:inline-block}
 
+    .auth-open-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);font-weight:700;border-radius:999px;padding:9px 15px}
+    .auth-open-btn:hover{background:rgba(255,255,255,.26)}
+    .auth-modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:18px;background:rgba(2,6,23,.62);backdrop-filter:blur(6px)}
+    .auth-modal.open{display:grid}
+    .auth-dialog{width:min(100%,420px);background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+    .auth-dialog h2{margin:0 0 6px}.auth-dialog p{color:var(--muted);font-size:.9rem}
+    .auth-dialog label{display:block;font-weight:650;margin:13px 0 6px}
+    .auth-dialog input{margin-bottom:3px}
+    .auth-actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}
+    .auth-actions button{flex:1}
+    .auth-tabs{display:flex;gap:8px;margin:14px 0}
+    .auth-tabs button{flex:1}
+    .auth-tabs button.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+    #authMessage{min-height:22px;margin:12px 0 0}
+    #authUserName{font-weight:700;color:#fff;font-size:.88rem}
+    @media(max-width:520px){.hero-top{align-items:flex-start}.auth-open-btn{padding:8px 11px}}
+
+
     .card{transition:background .25s,border-color .25s,box-shadow .25s,transform .2s}
     .card:not(.hero):hover{box-shadow:0 18px 44px rgba(15,23,42,.09)}
     body[data-theme="lavanta"] .hero{background:linear-gradient(130deg,#312e81,#7c3aed 58%,#c084fc)}
@@ -107,6 +125,7 @@
           <p class="sub" id="subtitle">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p>
         </div>
         <a class="assistant-badge" href="https://meteai.vercel.app" target="_blank" rel="noopener noreferrer">ChatGPT · METAAİ ↗</a>
+        <button type="button" class="auth-open-btn" id="authOpenButton">Giriş Yap</button>
       </div>
       <label for="languageSelect" id="languageLabel">Dil seçimi</label><select id="languageSelect" style="display:block;width:100%;max-width:260px;padding:10px;margin:8px 0 12px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.13);color:var(--text);font:inherit"><option value="tr">Türkçe</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="zh">中文</option><option value="ja">日本語</option><option value="pt">Português</option></select>
       <div class="theme-label">🎨 Arka planını seç</div>
@@ -153,7 +172,34 @@
       <div class="tip" id="resultTip"></div>
     </section>
   </main>
+
+  <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-dialog">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <h2 id="authTitle">Hesabın</h2>
+        <button type="button" id="authCloseButton" aria-label="Kapat">✕</button>
+      </div>
+      <p id="authDescription">Kullanıcı adı ve şifrenle kayıt ol veya giriş yap.</p>
+      <div class="auth-tabs">
+        <button type="button" id="authLoginTab" class="active">Giriş Yap</button>
+        <button type="button" id="authSignupTab">Kayıt Ol</button>
+      </div>
+      <form id="authForm">
+        <label for="authUsername" id="authUsernameLabel">Kullanıcı adı</label>
+        <input id="authUsername" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required placeholder="ornek_kullanici">
+        <label for="authPassword" id="authPasswordLabel">Şifre</label>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="En az 8 karakter">
+        <div class="auth-actions">
+          <button class="primary" type="submit" id="authSubmitButton">Giriş Yap</button>
+          <button type="button" id="authLogoutButton" hidden>Çıkış Yap</button>
+        </div>
+      </form>
+      <p id="authMessage" role="status" aria-live="polite"></p>
+      <p id="authFootnote">E-posta gerekmez. Kullanıcı adını ve şifreni güvenli bir yerde sakla.</p>
+    </div>
+  </div>
     <footer class="card" style="text-align:center;color:var(--muted);font-size:.9rem" aria-label="Yapımcılar"><strong style="color:var(--text)">Yapımcılar</strong><div style="margin-top:6px">Hasankod · BBkod</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 const UI_TEXT = {"tr":["Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.","Sorununu veya merak ettiğin şeyi yaz:","Örneğin: Ders çalışmaya başlamakta zorlanıyorum...","Çözüm Üret","Temizle","Sorunu yaz, yapay zekâ sana özel öneriler hazırlasın.","Önce çözmemi istediğin konuyu yaz.","Yapay zekâ yanıtlıyor...","Sorun yapay zekâya gönderiliyor...","Yanıt hazır!","Yapay zekâ yanıtı","Slogan Hazırla","Hazırlanan sloganlar"],"en":["Step-by-step help for everyday problems and questions.","Describe your problem or question:","For example: I find it hard to start studying...","Get a solution","Clear","Write your question and AI will prepare suggestions.","Please write your question first.","AI is responding...","Sending your question to AI...","Answer ready!","AI response","Create slogan","Generated slogans"],"es":["Ayuda paso a paso para problemas y preguntas cotidianas.","Describe tu problema o pregunta:","Por ejemplo: Me cuesta empezar a estudiar...","Obtener solución","Borrar","Escribe tu pregunta y la IA preparará sugerencias.","Primero escribe tu pregunta.","La IA está respondiendo...","Enviando tu pregunta a la IA...","¡Respuesta lista!","Respuesta de IA","Crear eslogan","Esloganes generados"],"fr":["Une aide étape par étape pour les problèmes quotidiens.","Décris ton problème ou ta question :","Exemple : J’ai du mal à commencer à étudier...","Trouver une solution","Effacer","Écris ta question et l’IA préparera des conseils.","Écris d’abord ta question.","L’IA répond...","Envoi de ta question à l’IA...","Réponse prête !","Réponse de l’IA","Créer un slogan","Slogans proposés"],"de":["Schritt-für-Schritt-Hilfe für Alltagsprobleme und Fragen.","Beschreibe dein Problem oder deine Frage:","Zum Beispiel: Ich kann schwer mit dem Lernen anfangen...","Lösung finden","Löschen","Stelle deine Frage. Die KI erstellt Vorschläge.","Bitte gib zuerst deine Frage ein.","KI antwortet...","Deine Frage wird an die KI gesendet...","Antwort bereit!","KI-Antwort","Slogan erstellen","Erstellte Slogans"],"ar":["مساعدة خطوة بخطوة للمشكلات والأسئلة اليومية.","اكتب مشكلتك أو سؤالك:","مثال: أجد صعوبة في بدء الدراسة...","احصل على حل","مسح","اكتب سؤالك وسيقدم الذكاء الاصطناعي اقتراحات.","اكتب سؤالك أولاً.","الذكاء الاصطناعي يجيب...","يتم إرسال سؤالك إلى الذكاء الاصطناعي...","الإجابة جاهزة!","إجابة الذكاء الاصطناعي","أنشئ شعارًا","الشعارات المقترحة"],"ru":["Пошаговая помощь с повседневными проблемами и вопросами.","Опишите проблему или задайте вопрос:","Например: Мне трудно начать заниматься...","Получить решение","Очистить","Напишите вопрос, и ИИ подготовит рекомендации.","Сначала напишите вопрос.","ИИ отвечает...","Отправляем вопрос ИИ...","Ответ готов!","Ответ ИИ","Создать слоган","Готовые слоганы"],"zh":["为日常问题和疑问提供循序渐进的帮助。","请描述你的问题：","例如：我很难开始学习……","获取解决方案","清除","输入问题，人工智能会提供建议。","请先输入问题。","人工智能正在回复……","正在发送问题……","回答已准备好！","人工智能回答","生成标语","生成的标语"],"ja":["日常の問題や疑問を解決するためのステップごとのサポート。","問題や質問を入力してください：","例：勉強を始めるのが苦手です…","解決策を作成","クリア","質問を入力するとAIが提案を作成します。","まず質問を入力してください。","AIが回答しています…","AIに質問を送信しています…","回答ができました！","AIの回答","スローガンを作成","作成したスローガン"],"pt":["Ajuda passo a passo para problemas e dúvidas do dia a dia.","Descreva seu problema ou pergunta:","Por exemplo: Tenho dificuldade para começar a estudar...","Obter solução","Limpar","Escreva sua pergunta e a IA preparará sugestões.","Primeiro escreva sua pergunta.","A IA está respondendo...","Enviando sua pergunta para a IA...","Resposta pronta!","Resposta da IA","Criar slogan","Slogans gerados"]};
@@ -426,6 +472,129 @@ async function cozumGoster(mode="solve"){
   }
 }
 document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
+
+/* Supabase username/password authentication */
+const AUTH_I18N = {
+  tr:{open:"Giriş Yap",title:"Hesabın",description:"Kullanıcı adı ve şifrenle kayıt ol veya giriş yap.",login:"Giriş Yap",signup:"Kayıt Ol",username:"Kullanıcı adı",password:"Şifre",logout:"Çıkış Yap",foot:"E-posta gerekmez. Kullanıcı adını ve şifreni güvenli bir yerde sakla.",needConfig:"Giriş sistemi henüz Supabase projesine bağlanmadı.",badUser:"Kullanıcı adı 3-20 karakter olmalı; harf, rakam ve _ kullanabilirsin.",badPass:"Şifre en az 8 karakter olmalı.",created:"Hesap oluşturuldu! Artık giriş yapabilirsin.",logged:"Giriş başarılı.",loggedOut:"Çıkış yapıldı.",working:"İşleniyor...",configError:"Bağlantı ayarları yüklenemedi.",confirm:"Supabase'de e-posta doğrulaması kapalı olmalı. Proje ayarları tamamlanınca tekrar dene.",welcome:"Merhaba, "},
+  en:{open:"Sign in",title:"Your account",description:"Sign up or sign in with a username and password.",login:"Sign in",signup:"Sign up",username:"Username",password:"Password",logout:"Sign out",foot:"No email needed. Keep your username and password somewhere safe.",needConfig:"The sign-in system is not connected to a Supabase project yet.",badUser:"Username must be 3-20 characters using letters, numbers, or _.",badPass:"Password must be at least 8 characters.",created:"Account created! You can now sign in.",logged:"Signed in successfully.",loggedOut:"Signed out.",working:"Working...",configError:"Could not load connection settings.",confirm:"Email confirmation must be disabled in Supabase for username-only sign-in.",welcome:"Hello, "},
+  es:{open:"Entrar",title:"Tu cuenta",description:"Regístrate o inicia sesión con usuario y contraseña.",login:"Entrar",signup:"Registrarse",username:"Usuario",password:"Contraseña",logout:"Salir",foot:"No necesitas correo. Guarda tu usuario y contraseña de forma segura.",needConfig:"El inicio de sesión aún no está conectado a Supabase.",badUser:"El usuario debe tener 3-20 caracteres: letras, números o _.",badPass:"La contraseña debe tener al menos 8 caracteres.",created:"¡Cuenta creada! Ya puedes iniciar sesión.",logged:"Sesión iniciada.",loggedOut:"Sesión cerrada.",working:"Procesando...",configError:"No se pudo cargar la configuración.",confirm:"Desactiva la confirmación de correo en Supabase para usar solo usuario y contraseña.",welcome:"Hola, "},
+  fr:{open:"Connexion",title:"Ton compte",description:"Inscris-toi ou connecte-toi avec un identifiant et un mot de passe.",login:"Connexion",signup:"Créer un compte",username:"Identifiant",password:"Mot de passe",logout:"Déconnexion",foot:"Aucun e-mail requis. Conserve tes identifiants en lieu sûr.",needConfig:"La connexion n'est pas encore reliée à Supabase.",badUser:"L'identifiant doit contenir 3 à 20 lettres, chiffres ou _.",badPass:"Le mot de passe doit contenir au moins 8 caractères.",created:"Compte créé ! Tu peux te connecter.",logged:"Connexion réussie.",loggedOut:"Déconnexion effectuée.",working:"Patiente...",configError:"Impossible de charger la configuration.",confirm:"La confirmation par e-mail doit être désactivée dans Supabase.",welcome:"Bonjour, "},
+  de:{open:"Anmelden",title:"Dein Konto",description:"Registriere dich oder melde dich mit Benutzername und Passwort an.",login:"Anmelden",signup:"Registrieren",username:"Benutzername",password:"Passwort",logout:"Abmelden",foot:"Keine E-Mail nötig. Bewahre deine Zugangsdaten sicher auf.",needConfig:"Die Anmeldung ist noch nicht mit Supabase verbunden.",badUser:"Der Benutzername muss 3-20 Zeichen aus Buchstaben, Zahlen oder _ haben.",badPass:"Das Passwort muss mindestens 8 Zeichen lang sein.",created:"Konto erstellt! Du kannst dich jetzt anmelden.",logged:"Erfolgreich angemeldet.",loggedOut:"Abgemeldet.",working:"Wird verarbeitet...",configError:"Einstellungen konnten nicht geladen werden.",confirm:"Die E-Mail-Bestätigung muss in Supabase deaktiviert sein.",welcome:"Hallo, "},
+  ar:{open:"تسجيل الدخول",title:"حسابك",description:"سجّل أو ادخل باستخدام اسم المستخدم وكلمة المرور.",login:"دخول",signup:"إنشاء حساب",username:"اسم المستخدم",password:"كلمة المرور",logout:"خروج",foot:"لا تحتاج إلى بريد إلكتروني. احتفظ ببياناتك بأمان.",needConfig:"لم يتم ربط تسجيل الدخول بمشروع Supabase بعد.",badUser:"يجب أن يتكون اسم المستخدم من 3 إلى 20 حرفًا أو رقمًا أو _.",badPass:"يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",created:"تم إنشاء الحساب! يمكنك تسجيل الدخول الآن.",logged:"تم تسجيل الدخول.",loggedOut:"تم تسجيل الخروج.",working:"جارٍ التنفيذ...",configError:"تعذر تحميل الإعدادات.",confirm:"يجب تعطيل تأكيد البريد الإلكتروني في Supabase.",welcome:"مرحبًا، "},
+  ru:{open:"Войти",title:"Ваш аккаунт",description:"Зарегистрируйтесь или войдите с именем пользователя и паролем.",login:"Войти",signup:"Регистрация",username:"Имя пользователя",password:"Пароль",logout:"Выйти",foot:"Электронная почта не нужна. Храните данные для входа в безопасности.",needConfig:"Вход ещё не подключён к Supabase.",badUser:"Имя пользователя: 3–20 символов, буквы, цифры или _.",badPass:"Пароль должен содержать не менее 8 символов.",created:"Аккаунт создан! Теперь можно войти.",logged:"Вход выполнен.",loggedOut:"Вы вышли.",working:"Обработка...",configError:"Не удалось загрузить настройки.",confirm:"В Supabase нужно отключить подтверждение электронной почты.",welcome:"Здравствуйте, "},
+  zh:{open:"登录",title:"你的账户",description:"使用用户名和密码注册或登录。",login:"登录",signup:"注册",username:"用户名",password:"密码",logout:"退出登录",foot:"无需电子邮件。请安全保存用户名和密码。",needConfig:"登录功能尚未连接到 Supabase。",badUser:"用户名需为 3-20 个字母、数字或下划线。",badPass:"密码至少需要 8 个字符。",created:"账户已创建！现在可以登录。",logged:"登录成功。",loggedOut:"已退出登录。",working:"处理中...",configError:"无法加载连接设置。",confirm:"仅用户名登录需要在 Supabase 中关闭电子邮件确认。",welcome:"你好，"},
+  ja:{open:"ログイン",title:"アカウント",description:"ユーザー名とパスワードで登録またはログインします。",login:"ログイン",signup:"登録",username:"ユーザー名",password:"パスワード",logout:"ログアウト",foot:"メールアドレスは不要です。認証情報を安全に保管してください。",needConfig:"ログイン機能はまだ Supabase に接続されていません。",badUser:"ユーザー名は英数字と_で3〜20文字にしてください。",badPass:"パスワードは8文字以上にしてください。",created:"アカウントを作成しました。ログインできます。",logged:"ログインしました。",loggedOut:"ログアウトしました。",working:"処理中...",configError:"設定を読み込めませんでした。",confirm:"ユーザー名のみのログインには Supabase のメール確認を無効にする必要があります。",welcome:"こんにちは、"},
+  pt:{open:"Entrar",title:"Sua conta",description:"Cadastre-se ou entre com usuário e senha.",login:"Entrar",signup:"Cadastrar",username:"Usuário",password:"Senha",logout:"Sair",foot:"Não precisa de e-mail. Guarde seu usuário e senha em segurança.",needConfig:"O login ainda não está conectado ao Supabase.",badUser:"O usuário deve ter de 3 a 20 letras, números ou _.",badPass:"A senha deve ter pelo menos 8 caracteres.",created:"Conta criada! Agora você pode entrar.",logged:"Login realizado.",loggedOut:"Você saiu.",working:"Processando...",configError:"Não foi possível carregar as configurações.",confirm:"A confirmação de e-mail precisa estar desativada no Supabase.",welcome:"Olá, "}
+};
+let authMode = "login";
+let authClient = null;
+let authReady = false;
+const authModal = document.getElementById("authModal");
+const authMessage = document.getElementById("authMessage");
+function authText(){return AUTH_I18N[selectedLanguage]||AUTH_I18N.en}
+function setAuthMessage(message,isError=false){authMessage.textContent=message;authMessage.style.color=isError?"#dc2626":"var(--muted)"}
+function setAuthMode(mode){
+  authMode=mode;
+  const t=authText();
+  document.getElementById("authLoginTab").classList.toggle("active",mode==="login");
+  document.getElementById("authSignupTab").classList.toggle("active",mode==="signup");
+  document.getElementById("authSubmitButton").textContent=mode==="login"?t.login:t.signup;
+  document.getElementById("authPassword").autocomplete=mode==="login"?"current-password":"new-password";
+  setAuthMessage("");
+}
+function updateAuthLabels(){
+  const t=authText();
+  document.getElementById("authOpenButton").textContent=t.open;
+  document.getElementById("authTitle").textContent=t.title;
+  document.getElementById("authDescription").textContent=t.description;
+  document.getElementById("authUsernameLabel").textContent=t.username;
+  document.getElementById("authPasswordLabel").textContent=t.password;
+  document.getElementById("authFootnote").textContent=t.foot;
+  document.getElementById("authLogoutButton").textContent=t.logout;
+  setAuthMode(authMode);
+}
+async function initSupabaseAuth(){
+  try{
+    const response=await fetch("/api/supabase-config",{cache:"no-store"});
+    const config=await response.json();
+    if(!response.ok||!config.url||!config.anonKey) return;
+    if(!window.supabase?.createClient) return;
+    authClient=window.supabase.createClient(config.url,config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    authReady=true;
+    const {data:{session}}=await authClient.auth.getSession();
+    updateAuthState(session?.user||null);
+    authClient.auth.onAuthStateChange((_event,sessionNow)=>updateAuthState(sessionNow?.user||null));
+  }catch(error){console.error("Supabase auth setup:",error)}
+}
+function updateAuthState(user){
+  const button=document.getElementById("authOpenButton");
+  if(user){
+    const username=user.user_metadata?.username||user.email?.split("@")[0]||"Hesap";
+    button.textContent=authText().welcome+username;
+    button.title=authText().logout;
+    document.getElementById("authLogoutButton").hidden=false;
+    document.getElementById("authLoginTab").hidden=true;
+    document.getElementById("authSignupTab").hidden=true;
+    document.getElementById("authSubmitButton").hidden=true;
+    document.getElementById("authUsername").disabled=true;
+    document.getElementById("authPassword").disabled=true;
+    document.getElementById("authDescription").textContent=authText().welcome+username;
+  }else{
+    button.textContent=authText().open;
+    button.title="";
+    document.getElementById("authLogoutButton").hidden=true;
+    document.getElementById("authLoginTab").hidden=false;
+    document.getElementById("authSignupTab").hidden=false;
+    document.getElementById("authSubmitButton").hidden=false;
+    document.getElementById("authUsername").disabled=false;
+    document.getElementById("authPassword").disabled=false;
+    document.getElementById("authDescription").textContent=authText().description;
+  }
+}
+function usernameEmail(username){return username.trim().toLowerCase()+"@users.sorun-cozucu.app"}
+document.getElementById("authOpenButton").addEventListener("click",()=>{
+  updateAuthLabels();
+  authModal.classList.add("open");
+  document.getElementById("authUsername").focus();
+  if(!authReady)setAuthMessage(authText().needConfig,true);
+});
+document.getElementById("authCloseButton").addEventListener("click",()=>authModal.classList.remove("open"));
+authModal.addEventListener("click",event=>{if(event.target===authModal)authModal.classList.remove("open")});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")authModal.classList.remove("open")});
+document.getElementById("authLoginTab").addEventListener("click",()=>setAuthMode("login"));
+document.getElementById("authSignupTab").addEventListener("click",()=>setAuthMode("signup"));
+document.getElementById("authForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const t=authText(),username=document.getElementById("authUsername").value.trim(),password=document.getElementById("authPassword").value;
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){setAuthMessage(t.badUser,true);return}
+  if(password.length<8){setAuthMessage(t.badPass,true);return}
+  if(!authReady){setAuthMessage(t.needConfig,true);return}
+  const submit=document.getElementById("authSubmitButton");
+  submit.disabled=true;submit.textContent=t.working;
+  try{
+    const email=usernameEmail(username);
+    if(authMode==="signup"){
+      const {data,error}=await authClient.auth.signUp({email,password,options:{data:{username}}});
+      if(error)throw error;
+      if(!data.session){setAuthMessage(t.confirm,true)}
+      else{setAuthMessage(t.created);document.getElementById("authPassword").value="";updateAuthState(data.user)}
+    }else{
+      const {data,error}=await authClient.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      setAuthMessage(t.logged);document.getElementById("authPassword").value="";updateAuthState(data.user);
+    }
+  }catch(error){setAuthMessage(error.message||t.configError,true)}
+  finally{submit.disabled=false;submit.textContent=authMode==="login"?t.login:t.signup}
+});
+document.getElementById("authLogoutButton").addEventListener("click",async()=>{
+  if(!authClient)return;
+  const {error}=await authClient.auth.signOut();
+  if(error)setAuthMessage(error.message,true);
+  else{setAuthMessage(authText().loggedOut);updateAuthState(null);setAuthMode("login")}
+});
+updateAuthLabels();
+initSupabaseAuth();
+
 </script>
 </body>
 </html>
