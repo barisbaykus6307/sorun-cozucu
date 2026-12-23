@@ -6,17 +6,22 @@ export default async function handler(req, res) {
   const problem = typeof req.body?.problem === "string" ? req.body.problem.trim() : "";
   const mode = typeof req.body?.mode === "string" ? req.body.mode : "solve";
   const allowedModes = ["solve", "slogan", "poster", "afis"];
+
+  const supportedLanguages = {tr:"Turkish",en:"English",es:"Spanish",fr:"French",de:"German",ar:"Arabic",ru:"Russian",zh:"Chinese (Simplified)",ja:"Japanese",pt:"Portuguese"};
+  const responseLanguage = typeof req.body?.language === "string" && supportedLanguages[req.body.language] ? supportedLanguages[req.body.language] : "Turkish";
+  const languageInstruction = "IMPORTANT: Write the complete user-facing response in " + responseLanguage + ". Do not switch languages unless the user explicitly asks.";
+
   if (!problem) return res.status(400).json({ error: "Lütfen bir konu yaz." });
   if (problem.length > 3000) return res.status(400).json({ error: "Konu en fazla 3000 karakter olabilir." });
   if (!allowedModes.includes(mode)) return res.status(400).json({ error: "Geçersiz işlem seçildi." });
 
   const instructions = {
     solve: "Önce kullanıcının sorusunun amacını, konusunu, verdiği özel ayrıntıları ve istediği çıktı türünü belirle. Yanıtın ilk cümlesinde doğrudan o konuya cevap ver. Soruda geçen en az iki somut ayrıntıyı, uygunsa yanıtına doğal biçimde yansıt. Genel tavsiye, ezber giriş, her soruya uyacak kalıp cümle ve konuyla ilgisiz öneri kullanma. Çözüm gerektiren sorularda uygulanabilir ve konuya özel adımlar ver; bilgi sorularında doğrudan açıklama yap; fikir isteyenlerde özgün fikirler üret. Her soruda aynı başlıkları veya aynı adım sayısını kullanma. Kullanıcının vermediği ayrıntıları uydurma. Yanıtı açık, kısa ve gerçekten soruya özel tut.",
-    slogan: "Konu için birbirinden belirgin biçimde farklı, kısa, yaratıcı ve akılda kalıcı 6 Türkçe slogan üret. Her slogan ayrı satırda olsun. Açıklama ekleme.",
+    slogan: "Konu için birbirinden belirgin biçimde farklı, kısa, yaratıcı ve akılda kalıcı 6 slogans üret. Her slogan ayrı satırda olsun. Açıklama ekleme.",
     poster: "Konu için yaratıcı bir POSTER metni ve tasarım konsepti oluştur. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"kısa üst etiket\",\"title\":\"güçlü kısa başlık\",\"subtitle\":\"kısa mesaj\",\"body\":\"posterde yer alacak 2-4 kısa cümle\",\"callToAction\":\"harekete çağrı\",\"footer\":\"kısa kapanış\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Bilinmeyen tarih veya yer uydurma.",
     afis: "Konu için DUYURU veya ETKİNLİK AFİŞİ oluştur. Poster modundan farklı olarak etkinlik/duyuru düzeni kullan. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"DUYURU veya ETKİNLİK gibi üst etiket\",\"title\":\"ana başlık\",\"subtitle\":\"etkinliğin kısa özeti\",\"body\":\"kim-ne-nerede-ne zaman hakkında kısa bilgi; bilinmeyenleri uydurma\",\"callToAction\":\"katılım veya bilgi çağrısı\",\"footer\":\"kısa not\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Afiş metni net ve okunabilir olsun."
   };
-  const system = "Sen Sorun Çözücü uygulamasının Türkçe yaratıcı ve yardımcı asistanısın. Nazik, anlaşılır ve yaşa uygun içerik üret. Tehlikeli veya zarar verici talimat verme; güvenli alternatif sun. Kısa ve anlaşılır yaz.";
+  const system = "You are a helpful, creative assistant. Be polite, clear, age-appropriate and concise. Do not provide dangerous or harmful instructions; offer safe alternatives. " + languageInstruction;
 
   try {
     // MeteAI is the preferred provider when its server-side key is configured.
@@ -87,7 +92,7 @@ export default async function handler(req, res) {
     }
 
     // No-key fallback for personal, educational and research use.
-    const prompt = instructions[mode] + (mode === "solve" ? "\n\nYANIT KALİTESİ: Bu isteği tek başına değerlendir. Önce sorunun türünü doğru tanı ve yalnızca bu soruya cevap ver. Cevabında kullanıcının verdiği konuya özgü ayrıntıları kullan; başka konulara da uyacak genel metin üretme. Uygun değilse madde listesi veya standart şablon kullanma. Önceki soruların cevabını varsayma." : "") + "\n\nKULLANICININ KONUSU:\n" + problem;
+    const prompt = languageInstruction + "\n" + instructions[mode] + (mode === "solve" ? "\n\nYANIT KALİTESİ: Bu isteği tek başına değerlendir. Önce sorunun türünü doğru tanı ve yalnızca bu soruya cevap ver. Cevabında kullanıcının verdiği konuya özgü ayrıntıları kullan; başka konulara da uyacak genel metin üretme. Uygun değilse madde listesi veya standart şablon kullanma. Önceki soruların cevabını varsayma." : "") + "\n\nKULLANICININ KONUSU:\n" + problem;
     const body = {
       model: "deepseek-r1:1.5b",
       system,
