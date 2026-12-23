@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   if (!allowedModes.includes(mode)) return res.status(400).json({ error: "Geçersiz işlem seçildi." });
 
   const instructions = {
-    solve: "Kullanıcının sorununu dikkatle analiz et. Türkçe, soruya özel ve tekrara düşmeyen yanıt ver. Önce doğrudan çözüm, ardından 3-5 uygulanabilir adım ve kısa ipucu yaz. Bilmediğin şeyi uydurma.",
+    solve: "Kullanıcının yazdığı sorunun TAM OLARAK ne istediğini ve hangi ayrıntıları içerdiğini analiz et. Genel/geçiştirme cevap verme. Cevabın içinde sorudaki somut konuya ve ayrıntılara doğrudan değin; yalnızca bu soruya uygun öneriler üret. Başka bir soruya da aynen verilebilecek kalıp cümlelerden kaçın. Sorun farklıysa çözüm yaklaşımını da değiştir. Gerektiğinde önce kısa doğrudan cevap, sonra en fazla 3-5 somut adım ve soruya özel bir ipucu yaz; her soruda aynı şablonu zorunlu kullanma. Bilmediğin şeyi uydurma.",
     slogan: "Konu için birbirinden belirgin biçimde farklı, kısa, yaratıcı ve akılda kalıcı 6 Türkçe slogan üret. Her slogan ayrı satırda olsun. Açıklama ekleme.",
     poster: "Konu için yaratıcı bir POSTER metni ve tasarım konsepti oluştur. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"kısa üst etiket\",\"title\":\"güçlü kısa başlık\",\"subtitle\":\"kısa mesaj\",\"body\":\"posterde yer alacak 2-4 kısa cümle\",\"callToAction\":\"harekete çağrı\",\"footer\":\"kısa kapanış\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Bilinmeyen tarih veya yer uydurma.",
     afis: "Konu için DUYURU veya ETKİNLİK AFİŞİ oluştur. Poster modundan farklı olarak etkinlik/duyuru düzeni kullan. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"DUYURU veya ETKİNLİK gibi üst etiket\",\"title\":\"ana başlık\",\"subtitle\":\"etkinliğin kısa özeti\",\"body\":\"kim-ne-nerede-ne zaman hakkında kısa bilgi; bilinmeyenleri uydurma\",\"callToAction\":\"katılım veya bilgi çağrısı\",\"footer\":\"kısa not\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Afiş metni net ve okunabilir olsun."
@@ -44,13 +44,13 @@ export default async function handler(req, res) {
     }
 
     // No-key fallback for personal, educational and research use.
-    const prompt = instructions[mode] + "\n\nKULLANICININ KONUSU:\n" + problem;
+    const prompt = instructions[mode] + (mode === "solve" ? "\n\nÖNEMLİ: Cevabını yalnızca aşağıdaki soruya göre oluştur. Konuyu başka bir sorunla karıştırma; soruda geçen özel ayrıntıları cevabında kullan. Hazır/genel bir cevabı tekrar etme." : "") + "\n\nKULLANICININ KONUSU:\n" + problem;
     const body = {
       model: "deepseek-r1:1.5b",
       system,
       prompt,
       stream: false,
-      options: { temperature: mode === "solve" ? 0.7 : 0.9, num_predict: mode === "solve" ? 700 : 550 }
+      options: { temperature: mode === "solve" ? 0.95 : 0.9, num_predict: mode === "solve" ? 700 : 550 }
     };
     if (mode === "poster" || mode === "afis") body.format = "json";
     const controller = new AbortController();
