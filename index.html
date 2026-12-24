@@ -304,7 +304,7 @@ function applyLanguage(){
   renderAudienceExamples();
 }
 document.getElementById("languageSelect").value=selectedLanguage;
-document.getElementById("languageSelect").addEventListener("change",function(e){selectedLanguage=e.target.value;localStorage.setItem("sc-language",selectedLanguage);applyLanguage();renderAudienceExamples()});
+document.getElementById("languageSelect").addEventListener("change",function(e){selectedLanguage=e.target.value;localStorage.setItem("sc-language",selectedLanguage);applyLanguage()});
 applyLanguage();
 
 renderAudienceExamples();
