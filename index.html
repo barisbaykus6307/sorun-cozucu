@@ -96,6 +96,7 @@
     .hero .themes button:focus-visible{outline-color:#fff}
     .themes button{border-radius:999px}
     footer.card{margin-top:20px}
+.saved-list{display:grid;gap:10px;margin-top:14px}.saved-item{padding:13px;border:1px solid var(--border);border-radius:13px;background:var(--bg)}.saved-item p{margin:6px 0;color:var(--muted);white-space:pre-wrap}#dailyCard{border-left:4px solid var(--accent)}#resultActions button{flex:1}
     @media(max-width:520px){body{padding:14px 10px}.card{padding:18px}.hero{padding:23px 19px}.hero:after{right:8px;font-size:145px}.row button{flex:1}.audience-btn{flex:1;min-width:calc(50% - 9px)}}
   </style>
 </head>
@@ -152,6 +153,17 @@
       <h2 id="resultTitle" style="margin-top:0"></h2>
       <div id="resultSteps"></div>
       <div class="tip" id="resultTip"></div>
+    </section>
+    <div class="row" id="resultActions" style="display:none">
+      <button type="button" id="speakButton">🔊 Metni sesli oku</button>
+      <button type="button" id="stopSpeakButton">⏹️ Okumayı durdur</button>
+      <button type="button" id="favoriteButton">⭐ Favorilere ekle</button>
+    </div>
+    <section class="card" id="dailyCard"><h2 class="section-heading">💡 Günün önerisi</h2><p id="dailyTip" class="section-help"></p></section>
+    <section class="card" id="savedTools">
+      <h2 class="section-heading">📚 Çözüm arşivin</h2>
+      <div class="row"><button type="button" id="historyButton">🕘 Geçmişi göster</button><button type="button" id="favoritesButton">⭐ Favorileri göster</button><button type="button" id="surpriseButton">🎁 Sürpriz öneri</button></div>
+      <div id="savedList" class="saved-list" aria-live="polite"></div>
     </section>
   </main><footer class="card" style="text-align:center;color:var(--muted);font-size:.9rem" aria-label="Yapımcılar"><strong style="color:var(--text)">Yapımcılar</strong><div style="margin-top:6px">Hasankod · BBkod</div></footer>
 <script>
@@ -424,6 +436,10 @@ async function cozumGoster(mode="solve"){
     stepsEl.appendChild(answer);
     document.getElementById("resultTip").textContent="";
     card.style.display="block";
+    lastAnswerText=payload.text.trim();lastQuestionText=problem;
+    saveAnswer(HISTORY_KEY,lastQuestionText,lastAnswerText);
+    document.getElementById("resultActions").style.display="flex";
+    document.getElementById("favoriteButton").textContent="⭐ Favorilere ekle";
     status.textContent=uiText(9)+" ("+(payload.provider==="meteai"?"MeteAI":"AI")+")";
   }catch(error){
     status.textContent=error.name==="AbortError"?(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).timeout:error.message;
@@ -432,6 +448,23 @@ async function cozumGoster(mode="solve"){
     actionButton.disabled=false;actionButton.textContent=sloganMode?uiText(11):(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).solve;
   }
 }
+
+const HISTORY_KEY="sc-solution-history",FAVORITES_KEY="sc-solution-favorites";
+let lastAnswerText="",lastQuestionText="";
+function readSaved(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}}
+function speechLocale(code){return ({tr:"tr-TR",en:"en-US",es:"es-ES",fr:"fr-FR",de:"de-DE",ar:"ar-SA",ru:"ru-RU",zh:"zh-CN",ja:"ja-JP",pt:"pt-PT"})[code]||"tr-TR"}
+function speakAnswer(){if(!("speechSynthesis"in window)){document.getElementById("aiStatus").textContent="Tarayıcın sesli okumayı desteklemiyor.";return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswerText);u.lang=speechLocale(selectedLanguage);u.rate=.96;const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang.toLowerCase()===u.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(selectedLanguage))||null;speechSynthesis.speak(u)}
+function saveAnswer(key,question,answer){const a=readSaved(key);a.unshift({question,answer,date:new Date().toLocaleString(),language:selectedLanguage});localStorage.setItem(key,JSON.stringify(a.slice(0,30)))}
+function renderSaved(key){const box=document.getElementById("savedList");box.replaceChildren();const a=readSaved(key);if(!a.length){box.textContent=key===FAVORITES_KEY?"Henüz favori çözümün yok.":"Henüz çözüm geçmişin yok.";return}a.slice(0,15).forEach((item,i)=>{const el=document.createElement("article");el.className="saved-item";const title=document.createElement("strong");title.textContent=item.question;const p=document.createElement("p");p.textContent=item.answer;const b=document.createElement("button");b.textContent="Sil";b.addEventListener("click",()=>{const list=readSaved(key);list.splice(i,1);localStorage.setItem(key,JSON.stringify(list));renderSaved(key)});el.append(title,p,b);box.append(el)})}
+const dailyTips=["Bugün ertelediğin küçük bir işin yalnızca ilk adımını tamamla.","Bir sorunu küçük parçalara ayırıp sırayla incele.","Yeni öğrendiğin bir bilgiyi kendi cümlelerinle anlat.","Gereksiz yanan bir ışığı kapatarak tasarrufa katkı sağla.","Bir arkadaşına teşekkür ederek gününü güzelleştir."];document.getElementById("dailyTip").textContent=dailyTips[Math.floor(Date.now()/86400000)%dailyTips.length];
+document.getElementById("speakButton").addEventListener("click",speakAnswer);
+document.getElementById("stopSpeakButton").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel()});
+document.getElementById("favoriteButton").addEventListener("click",()=>{if(lastAnswerText){saveAnswer(FAVORITES_KEY,lastQuestionText,lastAnswerText);document.getElementById("favoriteButton").textContent="⭐ Favorilere eklendi"}});
+document.getElementById("historyButton").addEventListener("click",()=>renderSaved(HISTORY_KEY));
+document.getElementById("favoritesButton").addEventListener("click",()=>renderSaved(FAVORITES_KEY));
+document.getElementById("surpriseButton").addEventListener("click",()=>{const ideas=["Bir okul etkinliği için çevre dostu fikir üret.","Bir haftalık öğrenme hedefi belirle.","Günlük yaşamda enerji tasarrufu için üç öneri bul.","Bir arkadaşınla birlikte çözebileceğin yaratıcı bir problem seç."];document.getElementById("problemInput").value=ideas[Math.floor(Math.random()*ideas.length)]});
+document.addEventListener("click",e=>{if(!e.target.closest("button"))return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=520;g.gain.setValueAtTime(.018,x.currentTime);g.gain.exponentialRampToValueAtTime(.001,x.currentTime+.05);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.055);o.onended=()=>x.close()}catch{}});
+
 document.getElementById("problemInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")cozumGoster()});
 
 </script>
