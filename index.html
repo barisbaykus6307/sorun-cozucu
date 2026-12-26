@@ -208,9 +208,14 @@ pt:["Estilo geral: equilibrado, claro e prático.","Estilo estudante: educativo,
 };
 function renderAudienceExamples(){
   const box=document.getElementById("examplesBox");
+  if(!box) return;
   box.replaceChildren();
-  const activeLanguage=document.getElementById("languageSelect").value || selectedLanguage;
-  const localizedExamples=activeLanguage==="tr"?audienceExamples:(audienceExamplesByLanguage[activeLanguage]||audienceExamplesByLanguage.tr);
+  const languageSelect=document.getElementById("languageSelect");
+  const activeLanguage=(languageSelect && languageSelect.value) || selectedLanguage || "tr";
+  selectedLanguage=activeLanguage;
+  const localizedExamples=activeLanguage==="tr"
+    ? audienceExamples
+    : (audienceExamplesByLanguage[activeLanguage] || audienceExamplesByLanguage.tr || audienceExamples);
   const examples=localizedExamples[selectedAudience]||localizedExamples.general;
   examples.forEach(txt=>{
     const btn=document.createElement("button");
