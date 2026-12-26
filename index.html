@@ -465,19 +465,27 @@ function getVoicesWhenReady(){
  });
 }
 async function speakAnswer(){
- if(!("speechSynthesis"in window)){document.getElementById("aiStatus").textContent="Tarayıcın sesli okumayı desteklemiyor.";return}
+ const status=document.getElementById("aiStatus");
+ if(!("speechSynthesis"in window)){status.textContent="Tarayıcın sesli okumayı desteklemiyor.";return}
  if(!lastAnswerText)return;
  speechSynthesis.cancel();
  const code=selectedLanguage||"tr",locale=speechLocale(code);
  const voices=await getVoicesWhenReady();
  const voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(code.toLowerCase()+"-"))||null;
  if(!voice){
-  document.getElementById("aiStatus").textContent="Cihazında "+locale+" dilinde ses bulunamadı. Telefonunun metin okuma ayarlarından bu dilin sesini yükleyip tekrar dene.";
+  status.textContent="Cihazında "+locale+" dilinde ses bulunamadı. Telefonunun metin okuma ayarlarından bu dilin sesini yükleyip tekrar dene.";
   return;
  }
- const u=new SpeechSynthesisUtterance(lastAnswerText);
- u.lang=locale;u.voice=voice;u.rate=.96;u.pitch=1;
- speechSynthesis.speak(u);
+ status.textContent="Metin seçilen dile çevriliyor...";
+ try{
+  const response=await fetch("/api/solve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({problem:lastAnswerText,mode:"translate",language:code,audience:selectedAudience})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok||typeof payload.text!=="string"||!payload.text.trim())throw new Error(payload.error||"Çeviri yapılamadı.");
+  const u=new SpeechSynthesisUtterance(payload.text.trim());
+  u.lang=locale;u.voice=voice;u.rate=.96;u.pitch=1;
+  u.onend=()=>{status.textContent="";};
+  speechSynthesis.speak(u);
+ }catch(error){status.textContent="Sesli okuma için "+locale+" çevirisi alınamadı. "+error.message}
 }
 function saveAnswer(key,question,answer){const a=readSaved(key);a.unshift({question,answer,date:new Date().toLocaleString(),language:selectedLanguage});localStorage.setItem(key,JSON.stringify(a.slice(0,30)))}
 function renderSaved(key){const box=document.getElementById("savedList");box.replaceChildren();const a=readSaved(key);if(!a.length){box.textContent=key===FAVORITES_KEY?"Henüz favori çözümün yok.":"Henüz çözüm geçmişin yok.";return}a.slice(0,15).forEach((item,i)=>{const el=document.createElement("article");el.className="saved-item";const title=document.createElement("strong");title.textContent=item.question;const p=document.createElement("p");p.textContent=item.answer;const b=document.createElement("button");b.textContent="Sil";b.addEventListener("click",()=>{const list=readSaved(key);list.splice(i,1);localStorage.setItem(key,JSON.stringify(list));renderSaved(key)});el.append(title,p,b);box.append(el)})}
