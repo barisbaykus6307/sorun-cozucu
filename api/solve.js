@@ -5,7 +5,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Bu istek yöntemi desteklenmiyor." }); }
   const problem = typeof req.body?.problem === "string" ? req.body.problem.trim() : "";
   const mode = typeof req.body?.mode === "string" ? req.body.mode : "solve";
-  const allowedModes = ["solve", "slogan", "poster", "afis"];
+  const allowedModes = ["solve", "slogan", "poster", "afis", "translate"];
 
   const supportedLanguages = {tr:"Turkish",en:"English",es:"Spanish",fr:"French",de:"German",ar:"Arabic",ru:"Russian",zh:"Chinese (Simplified)",ja:"Japanese",pt:"Portuguese"};
   const responseLanguage = typeof req.body?.language === "string" && supportedLanguages[req.body.language] ? supportedLanguages[req.body.language] : "Turkish";
@@ -19,7 +19,8 @@ export default async function handler(req, res) {
     solve: "Önce kullanıcının sorusunun amacını, konusunu, verdiği özel ayrıntıları ve istediği çıktı türünü belirle. Yanıtın ilk cümlesinde doğrudan o konuya cevap ver. Soruda geçen en az iki somut ayrıntıyı, uygunsa yanıtına doğal biçimde yansıt. Genel tavsiye, ezber giriş, her soruya uyacak kalıp cümle ve konuyla ilgisiz öneri kullanma. Çözüm gerektiren sorularda uygulanabilir ve konuya özel adımlar ver; bilgi sorularında doğrudan açıklama yap; fikir isteyenlerde özgün fikirler üret. Her soruda aynı başlıkları veya aynı adım sayısını kullanma. Kullanıcının vermediği ayrıntıları uydurma. Yanıtı açık, kısa ve gerçekten soruya özel tut.",
     slogan: "Konu için birbirinden belirgin biçimde farklı, kısa, yaratıcı ve akılda kalıcı 6 slogans üret. Her slogan ayrı satırda olsun. Açıklama ekleme.",
     poster: "Konu için yaratıcı bir POSTER metni ve tasarım konsepti oluştur. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"kısa üst etiket\",\"title\":\"güçlü kısa başlık\",\"subtitle\":\"kısa mesaj\",\"body\":\"posterde yer alacak 2-4 kısa cümle\",\"callToAction\":\"harekete çağrı\",\"footer\":\"kısa kapanış\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Bilinmeyen tarih veya yer uydurma.",
-    afis: "Konu için DUYURU veya ETKİNLİK AFİŞİ oluştur. Poster modundan farklı olarak etkinlik/duyuru düzeni kullan. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"DUYURU veya ETKİNLİK gibi üst etiket\",\"title\":\"ana başlık\",\"subtitle\":\"etkinliğin kısa özeti\",\"body\":\"kim-ne-nerede-ne zaman hakkında kısa bilgi; bilinmeyenleri uydurma\",\"callToAction\":\"katılım veya bilgi çağrısı\",\"footer\":\"kısa not\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Afiş metni net ve okunabilir olsun."
+    afis: "Konu için DUYURU veya ETKİNLİK AFİŞİ oluştur. Poster modundan farklı olarak etkinlik/duyuru düzeni kullan. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"DUYURU veya ETKİNLİK gibi üst etiket\",\"title\":\"ana başlık\",\"subtitle\":\"etkinliğin kısa özeti\",\"body\":\"kim-ne-nerede-ne zaman hakkında kısa bilgi; bilinmeyenleri uydurma\",\"callToAction\":\"katılım veya bilgi çağrısı\",\"footer\":\"kısa not\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Afiş metni net ve okunabilir olsun.",
+    translate: "Translate the entire user-provided text faithfully into " + responseLanguage + ". Output ONLY the translation, with no introduction, explanation, quotation marks, or extra notes."
   };
   const audience = typeof req.body?.audience === "string" ? req.body.audience : "general";
   const audienceInstructions = {
