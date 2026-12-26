@@ -155,8 +155,6 @@
       <div class="tip" id="resultTip"></div>
     </section>
     <div class="row" id="resultActions" style="display:none">
-      <button type="button" id="speakButton">🔊 Metni sesli oku</button>
-      <button type="button" id="stopSpeakButton">⏹️ Okumayı durdur</button>
       <button type="button" id="favoriteButton">⭐ Favorilere ekle</button>
     </div>
     <section class="card" id="dailyCard"><h2 class="section-heading">💡 Günün önerisi</h2><p id="dailyTip" class="section-help"></p></section>
@@ -452,46 +450,9 @@ async function cozumGoster(mode="solve"){
 const HISTORY_KEY="sc-solution-history",FAVORITES_KEY="sc-solution-favorites";
 let lastAnswerText="",lastQuestionText="";
 function readSaved(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}}
-function speechLocale(code){return ({tr:"tr-TR",en:"en-US",es:"es-ES",fr:"fr-FR",de:"de-DE",ar:"ar-SA",ru:"ru-RU",zh:"zh-CN",ja:"ja-JP",pt:"pt-PT"})[code]||"tr-TR"}
-function getVoicesWhenReady(){
- return new Promise(resolve=>{
-  let voices=speechSynthesis.getVoices();
-  if(voices.length){resolve(voices);return}
-  let finished=false;
-  const done=()=>{if(finished)return;finished=true;clearTimeout(timer);speechSynthesis.removeEventListener("voiceschanged",changed);resolve(speechSynthesis.getVoices())};
-  const changed=()=>{if(speechSynthesis.getVoices().length)done()};
-  const timer=setTimeout(done,1400);
-  speechSynthesis.addEventListener("voiceschanged",changed);
- });
-}
-async function speakAnswer(){
- const status=document.getElementById("aiStatus");
- if(!("speechSynthesis"in window)){status.textContent="Tarayıcın sesli okumayı desteklemiyor.";return}
- if(!lastAnswerText)return;
- speechSynthesis.cancel();
- const code=selectedLanguage||"tr",locale=speechLocale(code);
- const voices=await getVoicesWhenReady();
- const voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(code.toLowerCase()+"-"))||null;
- if(!voice){
-  status.textContent="Cihazında "+locale+" dilinde ses bulunamadı. Telefonunun metin okuma ayarlarından bu dilin sesini yükleyip tekrar dene.";
-  return;
- }
- status.textContent="Metin seçilen dile çevriliyor...";
- try{
-  const response=await fetch("/api/solve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({problem:lastAnswerText,mode:"translate",language:code,audience:selectedAudience})});
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok||typeof payload.text!=="string"||!payload.text.trim())throw new Error(payload.error||"Çeviri yapılamadı.");
-  const u=new SpeechSynthesisUtterance(payload.text.trim());
-  u.lang=locale;u.voice=voice;u.rate=.96;u.pitch=1;
-  u.onend=()=>{status.textContent="";};
-  speechSynthesis.speak(u);
- }catch(error){status.textContent="Sesli okuma için "+locale+" çevirisi alınamadı. "+error.message}
-}
 function saveAnswer(key,question,answer){const a=readSaved(key);a.unshift({question,answer,date:new Date().toLocaleString(),language:selectedLanguage});localStorage.setItem(key,JSON.stringify(a.slice(0,30)))}
 function renderSaved(key){const box=document.getElementById("savedList");box.replaceChildren();const a=readSaved(key);if(!a.length){box.textContent=key===FAVORITES_KEY?"Henüz favori çözümün yok.":"Henüz çözüm geçmişin yok.";return}a.slice(0,15).forEach((item,i)=>{const el=document.createElement("article");el.className="saved-item";const title=document.createElement("strong");title.textContent=item.question;const p=document.createElement("p");p.textContent=item.answer;const b=document.createElement("button");b.textContent="Sil";b.addEventListener("click",()=>{const list=readSaved(key);list.splice(i,1);localStorage.setItem(key,JSON.stringify(list));renderSaved(key)});el.append(title,p,b);box.append(el)})}
 const dailyTips=["Bugün ertelediğin küçük bir işin yalnızca ilk adımını tamamla.","Bir sorunu küçük parçalara ayırıp sırayla incele.","Yeni öğrendiğin bir bilgiyi kendi cümlelerinle anlat.","Gereksiz yanan bir ışığı kapatarak tasarrufa katkı sağla.","Bir arkadaşına teşekkür ederek gününü güzelleştir."];document.getElementById("dailyTip").textContent=dailyTips[Math.floor(Date.now()/86400000)%dailyTips.length];
-document.getElementById("speakButton").addEventListener("click",speakAnswer);
-document.getElementById("stopSpeakButton").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel()});
 document.getElementById("favoriteButton").addEventListener("click",()=>{if(lastAnswerText){saveAnswer(FAVORITES_KEY,lastQuestionText,lastAnswerText);document.getElementById("favoriteButton").textContent="⭐ Favorilere eklendi"}});
 document.getElementById("historyButton").addEventListener("click",()=>renderSaved(HISTORY_KEY));
 document.getElementById("favoritesButton").addEventListener("click",()=>renderSaved(FAVORITES_KEY));
