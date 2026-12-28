@@ -247,7 +247,7 @@ function renderEducationTools(){
     const title=document.createElement("strong");title.textContent=label;
     const desc=document.createElement("small");desc.textContent=data[3][i];
     button.append(icon,title,desc);
-    button.addEventListener("click",()=>{document.getElementById("problemInput").value=EDUCATION_PROMPTS[i];document.getElementById("problemInput").focus();cozumGoster("solve")});
+    button.addEventListener("click",()=>cozumGoster("education",i,button));
     grid.appendChild(button);
   });
 }
@@ -450,14 +450,17 @@ function ozelCozumUret(raw){
     return make("matematik sorusunu çözme planı",[["Verilenleri belirle","Soruda verilen sayıları ve istenen sonucu ayrı ayrı yaz."],["İşlemi seç","Toplama, çıkarma, çarpma, bölme veya denklem adımlarından hangisinin gerektiğini düşün."],["Sonucu kontrol et","Bulduğun sonucu soruda yerine koyarak veya ters işlemle kontrol et."]],"Sorunun tamamını yazarsan işlemleri adım adım birlikte açıklayabilirim.");
   return make("sorunu netleştirme ve çözüm planı",[["Asıl güçlüğü belirle","Bu durumda seni en çok zorlayan kısmı tek cümleyle tarif et."],["İki olası çözüm yaz","Aklına gelen iki farklı yolu yaz; her birinin kolay ve zor yanlarını düşün."],["En küçük güvenli adımı dene","Bugün uygulayabileceğin, geri dönüşü kolay bir adımla başla."]],"Daha nokta atışı öneri verebilmem için ne olduğunu, ne zamandır sürdüğünü ve nasıl bir sonuç istediğini biraz daha anlatabilirsin.");
 }
-async function cozumGoster(mode="solve"){
+async function cozumGoster(mode="solve",toolIndex=-1,sourceButton=null){
   const input=document.getElementById("problemInput"),status=document.getElementById("aiStatus");
-  const sloganMode=mode==="slogan";
-  const actionButton=document.getElementById(sloganMode?"sloganButton":"solveButton");
-  const idleText=sloganMode?uiText(11):uiText(3);
+  const sloganMode=mode==="slogan",educationMode=mode==="education";
+  const educationData=EDUCATION_LABELS[selectedLanguage]||EDUCATION_LABELS.en;
+  const actionButton=sourceButton||(sloganMode?document.getElementById("sloganButton"):document.getElementById("solveButton"));
+  const originalButtonText=actionButton.textContent;
   const problem=input.value.trim();
-  if(!problem){status.textContent=uiText(6);input.focus();return}
+  if(!educationMode&&!problem){status.textContent=uiText(6);input.focus();return}
   if(problem.length>3000){status.textContent=(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).tooLong;return}
+  if(educationMode&&(!Number.isInteger(toolIndex)||toolIndex<0||toolIndex>=7)){status.textContent=(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).apiError;return}
+  const displayQuestion=educationMode?educationData[2][toolIndex]+(problem?" — "+problem:""):problem;
   const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
   actionButton.disabled=true;actionButton.textContent=(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).loading;
   status.textContent=uiText(8);
@@ -468,13 +471,13 @@ async function cozumGoster(mode="solve"){
     const response=await fetch("/api/solve",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({problem,mode,language:selectedLanguage,audience:selectedAudience}),
+      body:JSON.stringify({problem,mode,tool:toolIndex,language:selectedLanguage,audience:selectedAudience}),
       signal:controller.signal
     });
     const payload=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(payload.error||(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).apiError);
     if(typeof payload.text!=="string"||!payload.text.trim()) throw new Error((LOCALE_UI[selectedLanguage]||LOCALE_UI.en).empty);
-    document.getElementById("resultTitle").textContent=sloganMode?uiText(12):uiText(10);
+    document.getElementById("resultTitle").textContent=educationMode?educationData[2][toolIndex]:(sloganMode?uiText(12):uiText(10));
     stepsEl.replaceChildren();
     const answer=document.createElement("div");
     answer.style.whiteSpace="pre-wrap";
@@ -483,16 +486,18 @@ async function cozumGoster(mode="solve"){
     stepsEl.appendChild(answer);
     document.getElementById("resultTip").textContent="";
     card.style.display="block";
-    lastAnswerText=payload.text.trim();lastQuestionText=problem;
+    lastAnswerText=payload.text.trim();lastQuestionText=displayQuestion;
     saveAnswer(HISTORY_KEY,lastQuestionText,lastAnswerText);
     document.getElementById("resultActions").style.display="flex";
     document.getElementById("favoriteButton").textContent=(EXTRA_UI[selectedLanguage]||EXTRA_UI.en).favorite;
     status.textContent=uiText(9)+" ("+(payload.provider==="meteai"?"MeteAI":"AI")+")";
+    card.scrollIntoView({behavior:"smooth",block:"start"});
   }catch(error){
     status.textContent=error.name==="AbortError"?(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).timeout:error.message;
   }finally{
     clearTimeout(timeout);
-    actionButton.disabled=false;actionButton.textContent=sloganMode?uiText(11):(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).solve;
+    actionButton.disabled=false;
+    actionButton.textContent=originalButtonText;
   }
 }
 
