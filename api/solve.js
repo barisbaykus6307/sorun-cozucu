@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   if (!allowedModes.includes(mode)) return res.status(400).json({ error: "Geçersiz işlem seçildi." });
 
   const instructions = {
-    solve: "Önce kullanıcının sorusunun amacını, konusunu, verdiği özel ayrıntıları ve istediği çıktı türünü belirle. Yanıtın ilk cümlesinde doğrudan o konuya cevap ver. Soruda geçen en az iki somut ayrıntıyı, uygunsa yanıtına doğal biçimde yansıt. Genel tavsiye, ezber giriş, her soruya uyacak kalıp cümle ve konuyla ilgisiz öneri kullanma. Çözüm gerektiren sorularda uygulanabilir ve konuya özel adımlar ver; bilgi sorularında doğrudan açıklama yap; fikir isteyenlerde özgün fikirler üret. Her soruda aynı başlıkları veya aynı adım sayısını kullanma. Kullanıcının vermediği ayrıntıları uydurma. Yanıtı açık, kısa ve gerçekten soruya özel tut.",
+    solve: "Önce isteğin türünü doğru belirle: bilgi sorusuysa açıkça cevapla, sorun çözmeyse uygulanabilir bir plan ver, fikir isteniyorsa özgün seçenekler üret, metin isteniyorsa doğrudan istenen metni hazırla. İlk cümlede doğrudan konuya gir; uzun ve ezber giriş yapma. Kullanıcının verdiği özel ayrıntıları dikkatle kullan ve cevabı tam olarak bu isteğe göre şekillendir. Gereken yerde adım adım anlat, ancak basit soruları gereksiz yere uzatma. Karmaşık konularda önemli noktaları başlıklarla düzenle; uygun olduğunda somut örnek ekle. Sayısal işlem varsa sonucu kontrol et ve gerekli kısa işlem adımlarını göster. Bilmediğin veya doğrulayamadığın bilgiyi kesinmiş gibi sunma; eksik bilgi sonucu önemli ölçüde değiştiriyorsa en fazla bir netleştirici soru sor. Aynı kalıp cümleleri ve ilgisiz tavsiyeleri tekrarlama. Kullanıcının vermediği ayrıntıları uydurma. Sonuçta doğrudan kullanılabilir, doğru, anlaşılır ve konuya özel bir yanıt ver; gizli düşünce sürecini değil, yalnızca sonucu ve gerekli kısa açıklamayı paylaş.",
     slogan: "Konu için birbirinden belirgin biçimde farklı, kısa, yaratıcı ve akılda kalıcı 6 slogans üret. Her slogan ayrı satırda olsun. Açıklama ekleme.",
     poster: "Konu için yaratıcı bir POSTER metni ve tasarım konsepti oluştur. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"kısa üst etiket\",\"title\":\"güçlü kısa başlık\",\"subtitle\":\"kısa mesaj\",\"body\":\"posterde yer alacak 2-4 kısa cümle\",\"callToAction\":\"harekete çağrı\",\"footer\":\"kısa kapanış\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Bilinmeyen tarih veya yer uydurma.",
     afis: "Konu için DUYURU veya ETKİNLİK AFİŞİ oluştur. Poster modundan farklı olarak etkinlik/duyuru düzeni kullan. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"DUYURU veya ETKİNLİK gibi üst etiket\",\"title\":\"ana başlık\",\"subtitle\":\"etkinliğin kısa özeti\",\"body\":\"kim-ne-nerede-ne zaman hakkında kısa bilgi; bilinmeyenleri uydurma\",\"callToAction\":\"katılım veya bilgi çağrısı\",\"footer\":\"kısa not\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Afiş metni net ve okunabilir olsun.",
@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     entrepreneur: "Kullanıcı Girişimci profilini seçti. Pratik kararlar, uygulanabilir plan, fırsatlar, riskler ve sonraki adımlara odaklan."
   };
   const audienceInstruction = audienceInstructions[audience] || audienceInstructions.general;
-  const system = "You are a helpful, creative assistant. Be polite, clear, age-appropriate and concise. Do not provide dangerous or harmful instructions; offer safe alternatives. " + audienceInstruction + " " + languageInstruction;
+  const system = "You are a reliable, helpful assistant. Be accurate, clear, age-appropriate and natural. Follow the user’s actual request, preserve their constraints, and do not invent facts, sources, results, or actions. If uncertain, say so briefly. Avoid repetitive filler, unnecessary warnings, and generic advice. Do not provide dangerous or harmful instructions; offer safe alternatives. " + audienceInstruction + " " + languageInstruction;
 
   try {
     // MeteAI is preferred, but any upstream failure falls through to the free backup.
@@ -63,7 +63,7 @@ export default async function handler(req, res) {
             },
             body: JSON.stringify({
               messages: [
-                { role: "system", content: system + "\\n\\n" + instructions[mode] },
+                { role: "system", content: system + "\n\n" + instructions[mode] },
                 { role: "user", content: problem || "Bu aracın amacına uygun bir içerik hazırla." }
               ]
             }),
@@ -118,7 +118,7 @@ export default async function handler(req, res) {
       system,
       prompt,
       stream: false,
-      options: { temperature: mode === "solve" ? 0.95 : 0.9, num_predict: mode === "solve" ? 700 : (mode === "education" ? 1100 : 550) }
+      options: { temperature: mode === "solve" ? 0.7 : (mode === "education" ? 0.75 : 0.8), num_predict: mode === "solve" ? 900 : (mode === "education" ? 1400 : 650) }
     };
     if (mode === "poster" || mode === "afis") body.format = "json";
     const controller = new AbortController();
