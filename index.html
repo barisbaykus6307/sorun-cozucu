@@ -514,7 +514,7 @@ async function cozumGoster(mode="solve",toolIndex=-1,sourceButton=null){
     const payload=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(payload.error||(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).apiError);
     if(typeof payload.text!=="string"||!payload.text.trim()) throw new Error((LOCALE_UI[selectedLanguage]||LOCALE_UI.en).empty);
-    document.getElementById("resultTitle").textContent=educationMode?educationData[2][toolIndex]:(sloganMode?uiText(12):uiText(10));
+    document.getElementById("resultTitle").textContent=educationMode?(toolIndex<7?educationData[2][toolIndex]:extraTool?.[0]||"Learning tool"):(sloganMode?uiText(12):uiText(10));
     stepsEl.replaceChildren();
     const answer=document.createElement("div");
     answer.className="answer-content";
