@@ -35,7 +35,7 @@
     .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.05)}
     h1{margin:0 0 6px;font-size:1.6rem}
     .brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .assistant-badge{font-size:.82rem;font-weight:700;color:var(--accent);border:1px solid var(--border);background:var(--chip-bg);padding:7px 11px;border-radius:999px;white-space:nowrap}
+    .assistant-stack{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.assistant-badge{font-size:.82rem;font-weight:700;color:var(--accent);border:1px solid var(--border);background:var(--chip-bg);padding:7px 11px;border-radius:999px;white-space:nowrap}
     .ai-note{font-size:.75rem;color:var(--muted);margin:5px 0 0;text-align:right}
     p.sub{margin:0 0 14px;color:var(--muted);font-size:.95rem}
     .themes,.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -108,7 +108,7 @@
         <div class="hero-copy"><div class="hero-mark" aria-hidden="true">✦</div><h1>Sorun Çözücü</h1>
           <p class="sub" id="subtitle">Günlük sorunlar, fikirler ve merak ettiklerin için adım adım öneriler.</p>
         </div>
-        <a class="assistant-badge" href="https://meteai.vercel.app" target="_blank" rel="noopener noreferrer">MeteAI ↗</a>
+        <div class="assistant-stack"><a class="assistant-badge" href="https://meteai.vercel.app" target="_blank" rel="noopener noreferrer">MeteAI ↗</a><span class="ai-note">ChatGPT</span></div>
       </div>
       <label for="languageSelect" id="languageLabel">Dil seçimi</label><select id="languageSelect" style="display:block;width:100%;max-width:260px;padding:10px;margin:8px 0 12px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.13);color:var(--text);font:inherit"><option value="tr">Türkçe</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="zh">中文</option><option value="ja">日本語</option><option value="pt">Português</option></select>
       <div class="theme-label">🎨 Arka planını seç</div>
