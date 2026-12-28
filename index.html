@@ -497,7 +497,7 @@ async function cozumGoster(mode="solve",toolIndex=-1,sourceButton=null){
   if(!educationMode&&!problem){status.textContent=uiText(6);input.focus();return}
   if(problem.length>3000){status.textContent=(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).tooLong;return}
   if(educationMode&&(!Number.isInteger(toolIndex)||toolIndex<0||toolIndex>=10)){status.textContent=(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).apiError;return}
-  const displayQuestion=educationMode?educationData[2][toolIndex]+(problem?" — "+problem:""):problem;
+  const extraTool=(EXTRA_EDU_TOOLS[selectedLanguage]||EXTRA_EDU_TOOLS.en)[toolIndex-7];const displayQuestion=educationMode?(toolIndex<7?educationData[2][toolIndex]:extraTool?.[0]||"Learning tool")+(problem?" — "+problem:""):problem;
   const card=document.getElementById("resultCard"),stepsEl=document.getElementById("resultSteps");
   actionButton.disabled=true;actionButton.textContent=(LOCALE_UI[selectedLanguage]||LOCALE_UI.en).loading;
   status.textContent=uiText(8);
