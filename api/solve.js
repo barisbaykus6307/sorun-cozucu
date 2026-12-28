@@ -5,13 +5,24 @@ export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Bu istek yöntemi desteklenmiyor." }); }
   const problem = typeof req.body?.problem === "string" ? req.body.problem.trim() : "";
   const mode = typeof req.body?.mode === "string" ? req.body.mode : "solve";
-  const allowedModes = ["solve", "slogan", "poster", "afis"];
+  const allowedModes = ["solve", "slogan", "poster", "afis", "education"];
+  const educationTool = Number.isInteger(req.body?.tool) ? req.body.tool : -1;
+  const educationPrompts = [
+    "Öğrencinin seçtiği veya belirttiği konuyu yaşına uygun, anlaşılır bir dille öğret. Temel fikri açıkla, adım adım ilerle, günlük hayattan örnekler ver ve sonunda kısa özet ile 3 pekiştirme sorusu hazırla.",
+    "Belirtilen konu hakkında 10 soruluk çoktan seçmeli test hazırla. Her soruda 4 seçenek olsun. Cevap anahtarını en sona koy ve doğru cevapları kısaca açıkla.",
+    "Genel kültür veya belirtilen konu hakkında kolaydan zora ilerleyen 10 soruluk eğlenceli bilgi yarışması hazırla. Her soruya A-B-C-D seçenekleri ekle; cevap anahtarını en sonda ver.",
+    "Öğrenci için dengeli ve gerçekçi 7 günlük ders programı oluştur. Her güne konu ve makul çalışma aralıkları koy; kısa molaları, tekrar zamanını ve dinlenmeyi dahil et.",
+    "Dil öğrenmek için başlangıç seviyesinde 10 faydalı kelime, anlamları, örnek cümleleri ve kısa alıştırma hazırla. Kullanıcı hedef dil belirtmişse o dili kullan; belirtmemişse İngilizce öğret.",
+    "Yaşa uygun, ilgi çekici bir bilim konusunu açıkla. Günlük yaşamdan örnek, doğru ve şaşırtıcı bilgiler ve güvenli, basit gözlem etkinliği ekle. Tehlikeli deney veya madde kullanımı önerme.",
+    "Belirtilen konuda özgün yazı taslağı hazırla. Giriş, gelişme ve sonuç için fikirler, örnek başlangıç paragrafı ve öğrencinin kendi düşüncelerini ekleyebileceği yönlendirmeler sun."
+  ];
 
   const supportedLanguages = {tr:"Turkish",en:"English",es:"Spanish",fr:"French",de:"German",ar:"Arabic",ru:"Russian",zh:"Chinese (Simplified)",ja:"Japanese",pt:"Portuguese"};
   const responseLanguage = typeof req.body?.language === "string" && supportedLanguages[req.body.language] ? supportedLanguages[req.body.language] : "Turkish";
   const languageInstruction = "IMPORTANT: Write the complete user-facing response in " + responseLanguage + ". Do not switch languages unless the user explicitly asks.";
 
-  if (!problem) return res.status(400).json({ error: "Lütfen bir konu yaz." });
+  if (mode !== "education" && !problem) return res.status(400).json({ error: "Lütfen bir konu yaz." });
+  if (mode === "education" && (educationTool < 0 || educationTool >= educationPrompts.length)) return res.status(400).json({ error: "Geçersiz eğitim aracı." });
   if (problem.length > 3000) return res.status(400).json({ error: "Konu en fazla 3000 karakter olabilir." });
   if (!allowedModes.includes(mode)) return res.status(400).json({ error: "Geçersiz işlem seçildi." });
 
@@ -21,6 +32,7 @@ export default async function handler(req, res) {
     poster: "Konu için yaratıcı bir POSTER metni ve tasarım konsepti oluştur. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"kısa üst etiket\",\"title\":\"güçlü kısa başlık\",\"subtitle\":\"kısa mesaj\",\"body\":\"posterde yer alacak 2-4 kısa cümle\",\"callToAction\":\"harekete çağrı\",\"footer\":\"kısa kapanış\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Bilinmeyen tarih veya yer uydurma.",
     afis: "Konu için DUYURU veya ETKİNLİK AFİŞİ oluştur. Poster modundan farklı olarak etkinlik/duyuru düzeni kullan. Yalnızca geçerli JSON döndür. Şema: {\"kicker\":\"DUYURU veya ETKİNLİK gibi üst etiket\",\"title\":\"ana başlık\",\"subtitle\":\"etkinliğin kısa özeti\",\"body\":\"kim-ne-nerede-ne zaman hakkında kısa bilgi; bilinmeyenleri uydurma\",\"callToAction\":\"katılım veya bilgi çağrısı\",\"footer\":\"kısa not\",\"date\":\"kullanıcı verdiyse tarih, yoksa boş\",\"place\":\"kullanıcı verdiyse yer, yoksa boş\"}. Afiş metni net ve okunabilir olsun.",
   };
+  if (mode === "education") instructions.education = educationPrompts[educationTool] + (problem ? "\n\nÖĞRENCİNİN BELİRTTİĞİ KONU / TERCİH:\n" + problem : "\n\nKonu belirtilmedi. Aracın amacına uygun, yararlı ve anlaşılır bir içerik kendin seç.");
   const audience = typeof req.body?.audience === "string" ? req.body.audience : "general";
   const audienceInstructions = {
     general: "Yanıtı genel okuyucuya uygun, anlaşılır ve dengeli ayrıntıda ver.",
@@ -89,7 +101,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: "user", parts: [{ text: instructions[mode] + "\n\nKULLANICININ KONUSU:\n" + problem }] }],
-          generationConfig: { temperature: mode === "solve" ? 0.75 : 0.95, maxOutputTokens: mode === "solve" ? 1200 : 900 }
+          generationConfig: { temperature: mode === "solve" ? 0.75 : 0.85, maxOutputTokens: mode === "solve" ? 1200 : (mode === "education" ? 1800 : 900) }
         })
       });
       const payload = await upstream.json().catch(() => ({}));
@@ -109,7 +121,7 @@ export default async function handler(req, res) {
       system,
       prompt,
       stream: false,
-      options: { temperature: mode === "solve" ? 0.95 : 0.9, num_predict: mode === "solve" ? 700 : 550 }
+      options: { temperature: mode === "solve" ? 0.95 : 0.9, num_predict: mode === "solve" ? 700 : (mode === "education" ? 1100 : 550) }
     };
     if (mode === "poster" || mode === "afis") body.format = "json";
     const controller = new AbortController();
