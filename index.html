@@ -261,7 +261,7 @@ function applyLanguage(){
   document.getElementById("audienceHeading").textContent=t.audienceTitle;
   document.getElementById("audienceOptions").setAttribute("aria-label",t.audienceTitle);
   document.querySelectorAll(".audience-btn").forEach((button,i)=>{button.textContent=["🌐 ","🎓 ","⚙️ ","📚 ","🌱 ","🧠 ","🚀 "][i]+t.roles[i]});
-  document.querySelector('footer[aria-label="Yapımcılar"] strong').textContent=t.makers;
+  document.querySelector("footer.card strong").textContent=t.makers;
   document.getElementById("examplesBox").style.direction=document.documentElement.dir;
   document.getElementById("examplesBox").hidden=false;
   document.getElementById("audienceHelp").textContent=t.audienceHelp;
@@ -274,7 +274,7 @@ function applyLanguage(){
   document.getElementById("surpriseButton").textContent=x.surprise;
   document.getElementById("favoriteButton").textContent=x.favorite;
   document.getElementById("favoriteButton").dataset.addedText=x.added;
-  document.querySelector('footer[aria-label="Yapımcılar"]').setAttribute("aria-label",t.makers);
+  document.querySelector("footer.card").setAttribute("aria-label",t.makers);
   renderDailyTip();
   renderAudienceExamples();
 }
