@@ -149,7 +149,6 @@
       <textarea id="problemInput" placeholder="Örneğin: Ders çalışmaya başlamakta zorlanıyorum..."></textarea>
       <div class="row">
         <button class="primary" id="solveButton" type="button" onclick="cozumGoster('solve')">Çözüm Üret</button>
-        <button type="button" id="sloganButton" onclick="cozumGoster('slogan')">Slogan Hazırla</button>
         <button id="clearButton" type="button" onclick="temizle()">Temizle</button>
       </div>
       <p class="ai-status" id="aiStatus" role="status">Sorunu yaz, yapay zekâ sana özel öneriler hazırlasın.</p>
@@ -250,6 +249,15 @@ function renderEducationTools(){
     button.addEventListener("click",()=>cozumGoster("education",i,button));
     grid.appendChild(button);
   });
+  const sloganDescriptions={tr:"Konuya uygun kısa ve dikkat çekici sloganlar üret.",en:"Create short, catchy slogans for your topic.",es:"Crea eslóganes breves y llamativos para tu tema.",fr:"Créez des slogans courts et accrocheurs sur votre sujet.",de:"Erstelle kurze, einprägsame Slogans zu deinem Thema.",ar:"أنشئ شعارات قصيرة وجذابة لموضوعك.",ru:"Создай короткие и запоминающиеся слоганы по теме.",zh:"为你的主题创作简短醒目的标语。",ja:"テーマに合った短く印象的なスローガンを作成します。",pt:"Crie slogans curtos e marcantes para o seu tema."};
+  const sloganButton=document.createElement("button");
+  sloganButton.type="button";sloganButton.id="sloganButton";sloganButton.className="education-btn";
+  const sloganIcon=document.createElement("span");sloganIcon.textContent="✨";
+  const sloganTitle=document.createElement("strong");sloganTitle.textContent=uiText(11);
+  const sloganDesc=document.createElement("small");sloganDesc.textContent=sloganDescriptions[selectedLanguage]||sloganDescriptions.en;
+  sloganButton.append(sloganIcon,sloganTitle,sloganDesc);
+  sloganButton.addEventListener("click",()=>cozumGoster("slogan",-1,sloganButton));
+  grid.appendChild(sloganButton);
 }
 
 function renderAudienceExamples(){
@@ -297,7 +305,6 @@ function applyLanguage(){
   document.getElementById("problemInput").placeholder=t.placeholder;
   document.getElementById("solveButton").textContent=t.solve;
   document.getElementById("clearButton").textContent=t.clear;
-  document.getElementById("sloganButton").textContent=uiText(11);
   document.getElementById("aiStatus").textContent=t.status;
   document.querySelector(".theme-label").textContent=t.themeLabel;
   document.getElementById("themeOptions").setAttribute("aria-label",t.themeLabel.replace("🎨 ",""));
