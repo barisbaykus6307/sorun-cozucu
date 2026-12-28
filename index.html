@@ -96,6 +96,7 @@
     .hero .themes button:focus-visible{outline-color:#fff}
     .themes button{border-radius:999px}
     footer.card{margin-top:20px}
+.education-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}.education-btn{min-height:58px;text-align:left;font-weight:700;border-radius:14px;padding:13px 15px;background:var(--chip-bg);border:1px solid var(--border);box-shadow:0 3px 10px rgba(15,23,42,.05)}.education-btn:hover{border-color:var(--accent);background:var(--card)}.education-btn span{display:block;font-size:1.2rem;margin-bottom:3px}.education-btn small{display:block;color:var(--muted);font-size:.78rem;font-weight:500}
 .saved-list{display:grid;gap:10px;margin-top:14px}.saved-item{padding:13px;border:1px solid var(--border);border-radius:13px;background:var(--bg)}.saved-item p{margin:6px 0;color:var(--muted);white-space:pre-wrap}#dailyCard{border-left:4px solid var(--accent)}#resultActions button{flex:1}
     @media(max-width:520px){body{padding:14px 10px}.card{padding:18px}.hero{padding:23px 19px}.hero:after{right:8px;font-size:145px}.row button{flex:1}.audience-btn{flex:1;min-width:calc(50% - 9px)}}
   </style>
@@ -137,6 +138,11 @@
         <button type="button" class="audience-btn" data-audience="expert" aria-pressed="false">🧠 Uzman</button>
         <button type="button" class="audience-btn" data-audience="entrepreneur" aria-pressed="false">🚀 Girişimci</button>
       </div>
+    </section>
+    <section class="card" id="educationCenter">
+      <h2 class="section-heading" id="educationHeading">🎓 Eğitim Merkezi</h2>
+      <p class="section-help" id="educationHelp">İstediğin aracı seç; yapay zekâ senin için hazırlasın.</p>
+      <div class="education-grid" id="educationButtons"></div>
     </section>
     <section class="card input-card">
       <label for="problemInput" id="problemLabel"><strong>Sorununu veya merak ettiğin şeyi yaz:</strong></label>
@@ -208,6 +214,44 @@ zh:["通用风格：均衡、清晰、实用。","学生风格：教学式、简
 ja:["一般向け：バランスよく、分かりやすく実用的。","学生向け：教育的で、簡潔な例を使う説明。","エンジニア向け：技術的で詳細、手法を重視。","教師向け：説明的で授業や活動を重視。","初心者向け：基礎から段階的に説明。","専門家向け：高度で簡潔、技術的。","起業家向け：計画、機会、リスク、実行手順。"],
 pt:["Estilo geral: equilibrado, claro e prático.","Estilo estudante: educativo, simples e com exemplos.","Estilo engenharia: técnico, detalhado e focado em métodos.","Estilo professor: explicativo e voltado a atividades.","Estilo iniciante: desde o básico, passo a passo.","Estilo especialista: avançado, conciso e técnico.","Estilo empreendedor: planos, oportunidades, riscos e ações."]
 };
+
+const EDUCATION_LABELS={
+tr:["🎓 Eğitim Merkezi","İstediğin aracı seç; yapay zekâ senin için hazırlasın.",["Konu Anlatımı","Test Oluştur","Bilgi Yarışması","Ders Programı","Dil Öğrenme","Bilim Köşesi","Yazma Yardımcısı"],["Bir konuyu sade ve örneklerle öğren.","Çoktan seçmeli sorular hazırla.","Eğlenceli soru-cevap turu başlat.","Haftalık çalışma planı hazırla.","Kelime ve konuşma alıştırmaları yap.","Bilimsel bir konuyu keşfet.","Kompozisyon ve metin çalış."]],
+en:["🎓 Learning Center","Choose a tool and let AI prepare it for you.",["Explain a Topic","Create a Quiz","Trivia Challenge","Study Plan","Learn a Language","Science Corner","Writing Helper"],["Learn with clear examples.","Make multiple-choice questions.","Start a fun question round.","Build a weekly study schedule.","Practice vocabulary and speaking.","Explore a science topic.","Practice essays and writing."]],
+es:["🎓 Centro de aprendizaje","Elige una herramienta y la IA la preparará.",["Explicar un tema","Crear un cuestionario","Concurso de preguntas","Plan de estudio","Aprender idiomas","Rincón de ciencias","Ayuda de escritura"],["Aprende con ejemplos claros.","Prepara preguntas de opción múltiple.","Inicia una ronda divertida.","Prepara un horario semanal.","Practica vocabulario y conversación.","Descubre un tema científico.","Practica textos y redacciones."]],
+fr:["🎓 Centre d’apprentissage","Choisissez un outil et l’IA le préparera.",["Expliquer un sujet","Créer un quiz","Défi de connaissances","Planning d’étude","Apprendre une langue","Coin des sciences","Aide à l’écriture"],["Apprenez avec des exemples clairs.","Préparez des questions à choix multiple.","Lancez une série de questions.","Préparez un programme hebdomadaire.","Entraînez le vocabulaire et l’expression.","Découvrez un sujet scientifique.","Entraînez-vous à rédiger."]],
+de:["🎓 Lernzentrum","Wähle ein Werkzeug; die KI erstellt es für dich.",["Thema erklären","Quiz erstellen","Wissensquiz","Lernplan","Sprache lernen","Wissenschaftsecke","Schreibhilfe"],["Lerne mit verständlichen Beispielen.","Erstelle Multiple-Choice-Fragen.","Starte eine unterhaltsame Fragerunde.","Erstelle einen Wochenplan.","Übe Wortschatz und Gespräche.","Entdecke ein Wissenschaftsthema.","Übe Texte und Aufsätze."]],
+ar:["🎓 مركز التعلم","اختر أداة وسيُعدّها الذكاء الاصطناعي لك.",["شرح موضوع","إنشاء اختبار","مسابقة معلومات","خطة دراسية","تعلم لغة","ركن العلوم","مساعد الكتابة"],["تعلّم بأمثلة واضحة.","أنشئ أسئلة متعددة الخيارات.","ابدأ جولة أسئلة ممتعة.","أنشئ جدولًا أسبوعيًا.","تدرّب على الكلمات والمحادثة.","اكتشف موضوعًا علميًا.","تدرّب على كتابة النصوص."]],
+ru:["🎓 Учебный центр","Выберите инструмент, и ИИ подготовит материал.",["Объяснить тему","Создать тест","Викторина","План занятий","Изучение языка","Уголок науки","Помощник письма"],["Учись на понятных примерах.","Подготовь вопросы с вариантами.","Начни интересный раунд вопросов.","Составь расписание на неделю.","Практикуй слова и разговор.","Исследуй научную тему.","Практикуй написание текстов."]],
+zh:["🎓 学习中心","选择一个工具，让人工智能为你准备内容。",["讲解主题","创建测验","知识竞赛","学习计划","学习语言","科学角","写作助手"],["用清晰的例子学习。","制作选择题。","开始有趣的问答。","制定每周学习安排。","练习词汇和表达。","探索科学主题。","练习写作和文章。"]],
+ja:["🎓 学習センター","ツールを選ぶと、AIが内容を作成します。",["テーマを解説","テストを作成","クイズ大会","学習計画","語学学習","サイエンスコーナー","作文サポート"],["分かりやすい例で学ぶ。","選択式の問題を作る。","楽しい問題に挑戦。","1週間の予定を作る。","単語と会話を練習。","科学のテーマを探究。","文章を書く練習。"]],
+pt:["🎓 Centro de aprendizagem","Escolha uma ferramenta e a IA preparará o conteúdo.",["Explicar um tema","Criar teste","Desafio de perguntas","Plano de estudos","Aprender idiomas","Cantinho da ciência","Ajuda para escrever"],["Aprenda com exemplos claros.","Prepare perguntas de múltipla escolha.","Comece uma rodada divertida.","Monte um cronograma semanal.","Pratique vocabulário e conversação.","Explore um tema científico.","Pratique textos e redações."]]
+};
+const EDUCATION_PROMPTS=[
+"Explain my chosen school subject step by step in simple language, with clear examples and a short summary.",
+"Create a 10-question multiple-choice quiz about my chosen subject. Put the answer key at the end and briefly explain the answers.",
+"Create a fun 10-question knowledge challenge about my chosen subject, from easy to difficult, with options and answers.",
+"Create a balanced, realistic weekly study plan for a student, including breaks and topics for each day.",
+"Help me learn English: prepare 10 level-appropriate words, their meanings, example sentences, and a short exercise.",
+"Explain an interesting science topic in an age-appropriate way, with a daily-life example and a safe, simple observation activity.",
+"Create an age-appropriate writing outline for my topic. Explain the introduction, body, and conclusion, and leave room for my own ideas."
+];
+function renderEducationTools(){
+  const data=EDUCATION_LABELS[selectedLanguage]||EDUCATION_LABELS.en;
+  document.getElementById("educationHeading").textContent=data[0];
+  document.getElementById("educationHelp").textContent=data[1];
+  const grid=document.getElementById("educationButtons");grid.replaceChildren();
+  data[2].forEach((label,i)=>{
+    const button=document.createElement("button");button.type="button";button.className="education-btn";
+    const icon=document.createElement("span");icon.textContent=["📖","📝","🏆","📅","🌍","🔬","✍️"][i];
+    const title=document.createElement("strong");title.textContent=label;
+    const desc=document.createElement("small");desc.textContent=data[3][i];
+    button.append(icon,title,desc);
+    button.addEventListener("click",()=>{document.getElementById("problemInput").value=EDUCATION_PROMPTS[i];document.getElementById("problemInput").focus();cozumGoster("solve")});
+    grid.appendChild(button);
+  });
+}
+
 function renderAudienceExamples(){
   const box=document.getElementById("examplesBox");
   if(!box) return;
@@ -276,6 +320,7 @@ function applyLanguage(){
   document.getElementById("favoriteButton").dataset.addedText=x.added;
   document.querySelector("footer.card").setAttribute("aria-label",t.makers);
   renderDailyTip();
+  renderEducationTools();
   renderAudienceExamples();
 }
 document.getElementById("languageSelect").value=selectedLanguage;
