@@ -47,47 +47,44 @@ export default async function handler(req, res) {
   const system = "You are a helpful, creative assistant. Be polite, clear, age-appropriate and concise. Do not provide dangerous or harmful instructions; offer safe alternatives. " + audienceInstruction + " " + languageInstruction;
 
   try {
-    // MeteAI is the preferred provider when its server-side key is configured.
+    // MeteAI is preferred, but any upstream failure falls through to the free backup.
     const meteaiKey = process.env.METEAI_API_KEY;
     if (meteaiKey) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 50000);
-      let upstream;
       try {
-        upstream = await fetch("https://meteai-public-api.meteai.workers.dev/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": "Bearer " + meteaiKey,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            messages: [
-              { role: "system", content: system + "\\n\\n" + instructions[mode] },
-              { role: "user", content: problem }
-            ]
-          }),
-          signal: controller.signal
-        });
-      } finally {
-        clearTimeout(timeout);
-      }
-      const payload = await upstream.json().catch(() => ({}));
-      if (!upstream.ok) {
-        console.error("MeteAI request failed:", upstream.status, payload?.error?.message || "");
-        if (upstream.status === 401 || upstream.status === 403) {
-          return res.status(502).json({ error: "MeteAI anahtarı kabul edilmedi. Vercel'deki METEAI_API_KEY değerini kontrol et." });
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 30000);
+        let upstream;
+        try {
+          upstream = await fetch("https://meteai-public-api.meteai.workers.dev/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + meteaiKey,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              messages: [
+                { role: "system", content: system + "\\n\\n" + instructions[mode] },
+                { role: "user", content: problem || "Bu aracın amacına uygun bir içerik hazırla." }
+              ]
+            }),
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timeout);
         }
-        if (upstream.status === 429) return res.status(429).json({ error: "MeteAI şu anda yoğun. Biraz sonra tekrar dene." });
-        return res.status(502).json({ error: "MeteAI şu anda yanıt veremiyor. Biraz sonra tekrar dene." });
+        const payload = await upstream.json().catch(() => ({}));
+        if (upstream.ok) {
+          const answer = payload.choices?.[0]?.message?.content?.trim()
+            || payload.choices?.[0]?.text?.trim()
+            || "";
+          if (answer) return res.status(200).json({ text: answer, model: payload.model || "MeteAI", provider: "meteai" });
+          console.error("MeteAI returned an empty or unexpected response.");
+        } else {
+          console.error("MeteAI request failed:", upstream.status, payload?.error?.message || "");
+        }
+      } catch (meteaiError) {
+        console.error("MeteAI connection failed; trying fallback:", meteaiError.message);
       }
-      const answer = payload.choices?.[0]?.message?.content?.trim()
-        || payload.choices?.[0]?.text?.trim()
-        || "";
-      if (!answer) {
-        console.error("MeteAI returned an empty or unexpected response.");
-        return res.status(502).json({ error: "MeteAI boş yanıt verdi. API yanıt biçimini kontrol etmemiz gerekiyor." });
-      }
-      return res.status(200).json({ text: answer, model: payload.model || "MeteAI", provider: "meteai" });
     }
 
     // Gemini key is optional. If it exists, keep using Gemini.
