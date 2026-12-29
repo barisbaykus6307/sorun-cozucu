@@ -273,6 +273,7 @@ function renderEducationTools(){
     grid.appendChild(button);
   });
   (EXTRA_EDU_TOOLS[selectedLanguage]||EXTRA_EDU_TOOLS.en).forEach((entry,j)=>{
+    if(j===0)return;
     const index=7+j,button=document.createElement("button");button.type="button";button.className="education-btn";
     const icon=document.createElement("span");icon.textContent=["🖥️","🗂️","⚡"][j];
     const title=document.createElement("strong");title.textContent=entry[0];
